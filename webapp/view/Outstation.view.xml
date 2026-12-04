@@ -178,7 +178,11 @@
                                 </m:columns>
 
                                 <m:items>
-                                     <m:ColumnListItem id="idhrClaimRow" vAlign="Middle">
+                                     <m:ColumnListItem
+    id="idhrClaimRow"
+    type="Active"
+    vAlign="Middle"
+    press=".onHrRowPress">
                                         <m:cells>
                                             <m:Text id="idhrCellDependantName" text="{empModel>dependantName}" />
                                             <m:Text id="idhrCellRelation" text="{empModel>relation}" />
