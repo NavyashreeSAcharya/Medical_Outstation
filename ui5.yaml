@@ -15,6 +15,10 @@ server:
             - /resources
             - /test-resources
           url: https://ui5.sap.com
+        backend:
+          - path: /sap
+            url: http://vhmfpmrdci.mrpl.co.in:44300
+            destination: MRPL_MEDICAL_PORTAL
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:

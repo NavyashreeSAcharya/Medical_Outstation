@@ -1,24 +1,24 @@
 ## Application Details
 |               |
 | ------------- |
-|**Generation Date and Time**<br>Tue Dec 01 2026 09:32:52 GMT+0000 (Coordinated Universal Time)|
+|**Generation Date and Time**<br>Sat Dec 05 2026 04:06:18 GMT+0000 (Coordinated Universal Time)|
 |**App Generator**<br>SAP Fiori Application Generator|
 |**App Generator Version**<br>1.34.0|
 |**Generation Platform**<br>SAP Business Application Studio|
-|**Template Used**<br>Basic|
-|**Service Type**<br>None|
-|**Service URL**<br>N/A|
+|**Template Used**<br>Basic V2|
+|**Service Type**<br>SAP System (ABAP On-Premise)|
+|**Service URL**<br>http://vhmfpmrdci.mrpl.co.in:44300/sap/opu/odata/sap/ZHR_GET_MED_SRV|
 |**Module Name**<br>medical_outstation|
 |**Application Title**<br>Medical Outstation|
 |**Namespace**<br>outstation|
 |**UI5 Theme**<br>sap_horizon|
-|**UI5 Version**<br>1.154.0|
+|**UI5 Version**<br>1.108.47|
 |**Enable TypeScript**<br>False|
 |**Add Eslint configuration**<br>True, see https://www.npmjs.com/package/@sap-ux/eslint-plugin-fiori-tools#rules for the eslint rules.|
 
 ## medical_outstation
 
-Manage employee and dependants medical outstation details
+Medical Out of Station Records
 
 ### Starting the generated app
 
@@ -26,6 +26,12 @@ Manage employee and dependants medical outstation details
 
 ```
     npm start
+```
+
+- It is also possible to run the application using mock data that reflects the OData Service URL supplied during application generation.  In order to run the application with Mock Data, run the following from the generated app root folder:
+
+```
+    npm run start-mock
 ```
 
 #### Pre-requisites:

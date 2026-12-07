@@ -30,18 +30,37 @@
                 singleContainerFullSize="false">
 
                 <f:content>
-                    <Label id="lblDependantName" text="Dependant's Name" required="true"/>
-                    <Input id="inpDependantName" placeholder="Enter dependant's full name" />
+                    <Label id="lblChooseDependant" text="Select Dependant" />
+<ComboBox
+    id="cboDependantSelect"
+    width="100%"
+    placeholder="Choose dependant"
+    items="{outstation>/dependants}"
+    selectionChange=".onSelectDependant">
+    <core:Item
+        id="inpDependantName"
+        key="{outstation>DEPNAME}"
+        text="{outstation>DEPNAME}" />
+</ComboBox>
 
-                    <Label id="lblRelation" text="Relation" required="true" />
-                    <Select id="selRelation" width="100%">
-                        <core:Item id="relSelf" key="Self" text="Self" />
-                        <core:Item id="relSpouse" key="Spouse" text="Spouse" />
-                        <core:Item id="relSon" key="Son" text="Son" />
-                        <core:Item id="relDaughter" key="Daughter" text="Daughter" />
-                        <core:Item id="relFather" key="Father" text="Father" />
-                        <core:Item id="relMother" key="Mother" text="Mother" />
-                    </Select>
+<!-- <Label id="lblDependantName" text="Dependant's Name" required="true" />
+<Input
+    id="inpDependantName"
+    value="{outstation>/outstationRecord/DEPNAME}"
+    placeholder="Enter dependant's full name" /> -->
+
+<Label id="lblRelation" text="Relation" required="true" />
+<Select
+    id="selRelation"
+    width="100%"
+    selectedKey="{outstation>/outstationRecord/RELATIONTYPE}">
+    <core:Item id="relSelf" key="Self" text="Self" />
+    <core:Item id="relSpouse" key="Spouse" text="Spouse" />
+    <core:Item id="relSon" key="Son" text="Son" />
+    <core:Item id="relDaughter" key="Daughter" text="Daughter" />
+    <core:Item id="relFather" key="Father" text="Father" />
+    <core:Item id="relMother" key="Mother" text="Mother" />
+</Select>
 
                     <Label id="lblPlace" text="Place" required="true" />
                     <Input id="inpPlace" placeholder="Enter city or hospital location" />
