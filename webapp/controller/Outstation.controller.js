@@ -13,45 +13,125 @@ sap.ui.define([
 
     return Controller.extend("outstation.medicaloutstation.controller.Outstation", {
 
+        _getEmptyOutstationRecord: function () {
+            const sEmail = (this._getLaunchpadEmail() || DEFAULT_EMAIL).trim();
+            return {
+                pernr: this._sCurrentPernr || "",
+                usr_id: sEmail,
+                dependantName: "",
+                relation: "Self",
+                formdate: "",
+                todate: "",
+                place: "",
+                purposeToVisit: ""
+            };
+        },
+
         onInit: function () {
-            this.getView().setModel(new JSONModel({
-                dependants: [],
-                outstationRecord: {
-                    DEPNAME: "",
-                    RELATIONTYPE: ""
-                }
-            }), "outstation");
+            this._sCurrentPernr = "";
+            this._sSearchQuery = "";
 
-            this.getView().setModel(new JSONModel({
-                currentEmail: "",
-                allOutstationRecords: []
-            }), "empModel");
+            const oDependantsModel = new JSONModel({
+                dependants: []
+            });
+            this.getView().setModel(oDependantsModel, "dependants");
 
-            this._loadDependantNameAndRelation();
+            const oOutstationModel = new JSONModel({
+                outstationRecord: this._getEmptyOutstationRecord(),
+                outstationRecords: []
+            });
+            this.getView().setModel(oOutstationModel, "outstation");
+
             this._applyUserFilterToTable();
+            this._loadDependantsFromDestinationService();
+        },
 
+        _getLaunchpadEmail: function () {
+            let sEmail = DEFAULT_EMAIL;
+            if (sap && sap.ushell && sap.ushell.Container !== undefined) {
+                if (sap.ushell.Container.getService("UserInfo").getEmail()) {
+                    sEmail = sap.ushell.Container.getService("UserInfo").getEmail();
+                }
+            }
+            return sEmail;
+        },
+
+        onSearchOutstation: function (oEvent) {
+            const oSource = oEvent && oEvent.getSource && oEvent.getSource();
+            let sQuery = "";
+
+            if (oEvent && typeof oEvent.getParameter === "function") {
+                sQuery = oEvent.getParameter("query") ?? oEvent.getParameter("value") ?? "";
+            }
+            if (!sQuery && oSource && typeof oSource.getValue === "function") {
+                sQuery = oSource.getValue() || "";
+            }
+
+            this._sSearchQuery = String(sQuery).trim().toLowerCase();
+            this._applyUserFilterToTable();
+        },
+
+        _buildSearchFilter: function (sQuery) {
+            if (!sQuery) {
+                return null;
+            }
+
+            return new Filter({
+                and: false,
+                filters: [
+                    new Filter("pernr", FilterOperator.Contains, sQuery),
+                    new Filter("usr_id", FilterOperator.Contains, sQuery),
+                    new Filter("dependantName", FilterOperator.Contains, sQuery),
+                    new Filter("relation", FilterOperator.Contains, sQuery),
+                    new Filter("formdate", FilterOperator.Contains, sQuery),
+                    new Filter("todate", FilterOperator.Contains, sQuery),
+                    new Filter("place", FilterOperator.Contains, sQuery),
+                    new Filter("purposeToVisit", FilterOperator.Contains, sQuery)
+                ]
+            });
+        },
+
+        _normalizePernr: function (vPernr) {
+            return String(vPernr || "").trim().replace(/^0+/, "");
         },
 
         _applyUserFilterToTable: function () {
-            const oTable = this._byId("idoutstationClaimsTable");
-            const oBinding = oTable && oTable.getBinding("items");
-            const oEmpModel = this.getView().getModel("empModel");
-            const sCurrentEmail = (oEmpModel && oEmpModel.getProperty("/currentEmail")) || "";
+            const aTableIds = ["idoutstationClaimsTable", "idhrOutstationClaimsTable"];
+            const sTargetPernr = this._normalizePernr(this._sCurrentPernr);
+            const sTargetEmail = (this._getLaunchpadEmail() || DEFAULT_EMAIL).trim().toLowerCase();
 
-            if (!oBinding) {
-                return;
+            let oOwnerFilter = null;
+
+            if (sTargetPernr) {
+                oOwnerFilter = new Filter({
+                    path: "pernr",
+                    test: function (vValue) {
+                        return String(vValue || "").trim().replace(/^0+/, "") === sTargetPernr;
+                    }
+                });
+            } else if (sTargetEmail) {
+                oOwnerFilter = new Filter({
+                    path: "usr_id",
+                    test: function (vValue) {
+                        return String(vValue || "").trim().toLowerCase() === sTargetEmail;
+                    }
+                });
+            } else {
+                oOwnerFilter = new Filter("usr_id", FilterOperator.EQ, "__NO_USER__");
             }
 
-            if (!sCurrentEmail) {
-                oBinding.filter(new Filter("email", FilterOperator.EQ, "__NO_USER__"));
-                return;
-            }
+            const oSearchFilter = this._buildSearchFilter(this._sSearchQuery);
+            const aActiveFilters = oSearchFilter
+                ? [new Filter({ and: true, filters: [oOwnerFilter, oSearchFilter] })]
+                : [oOwnerFilter];
 
-            oBinding.filter(new Filter("email", FilterOperator.EQ, sCurrentEmail));
-        },
-
-        _byId: function (sId) {
-            return Fragment.byId(this.getView().getId(), sId) || this.byId(sId);
+            aTableIds.forEach(function (sTableId) {
+                const oTable = this.byId(sTableId);
+                const oBinding = oTable && oTable.getBinding("items");
+                if (oBinding) {
+                    oBinding.filter(aActiveFilters);
+                }
+            }.bind(this));
         },
 
         _readSet: function (oModel, sPath, sEmail) {
@@ -66,7 +146,6 @@ sap.ui.define([
                         resolve((oData && oData.results) || []);
                     },
                     error: function () {
-                        // Fallback without urlParameters if backend expects only $filter
                         oModel.read(sPath, {
                             filters: mParams.filters,
                             success: function (oData) {
@@ -76,26 +155,6 @@ sap.ui.define([
                         });
                     }
                 }));
-            });
-        },
-
-        _getLoggedInUser: function () {
-            return new Promise(function (resolve) {
-                sap.ui.require(["sap/ushell/library"], function (sapUshellLib) {
-                    const oContainer = sapUshellLib && sapUshellLib.Container;
-                    if (!oContainer || !oContainer.getServiceAsync) {
-                        resolve({ email: "", id: "" });
-                        return;
-                    }
-                    oContainer.getServiceAsync("UserInfo").then(function (oUserInfo) {
-                        resolve({
-                            email: oUserInfo.getEmail ? oUserInfo.getEmail() : "",
-                            id: oUserInfo.getId ? oUserInfo.getId() : ""
-                        });
-                    }).catch(function () {
-                        resolve({ email: "", id: "" });
-                    });
-                });
             });
         },
 
@@ -114,50 +173,63 @@ sap.ui.define([
             return mMap[sKey] || (sRelation || "").trim();
         },
 
-        _loadDependantNameAndRelation: async function () {
+        _loadDependantsFromDestinationService: async function () {
             const oODataModel = this.getOwnerComponent().getModel() || this.getView().getModel();
-            const oLocalModel = this.getView().getModel("outstation");
-            if (!oODataModel || !oLocalModel) {
+            const oDependantsModel = this.getView().getModel("dependants");
+            const oOutstationModel = this.getView().getModel("outstation");
+
+            if (!oODataModel || !oDependantsModel) {
                 return;
             }
 
-            const oUser = await this._getLoggedInUser();
-            const sEmail = ((oUser.email || "").trim() || DEFAULT_EMAIL).toUpperCase();
-            const sUserId = (oUser.id || "").trim().toLowerCase();
-
-            const oEmpModel = this.getView().getModel("empModel");
-            if (oEmpModel) {
-                oEmpModel.setProperty("/currentEmail", sEmail.toLowerCase());
-                this._applyUserFilterToTable();
-            }
+            const sEmail = (this._getLaunchpadEmail() || DEFAULT_EMAIL).trim();
+            const sUpperEmail = sEmail.toUpperCase();
 
             let sPernr = "";
             try {
-                const aEmployees = await this._readSet(oODataModel, "/ZHR_EMPDETAILSSet", sEmail);
+                const aEmployees = await this._readSet(oODataModel, "/ZHR_EMPDETAILSSet", sUpperEmail);
                 const oEmp = aEmployees[0];
                 if (oEmp && oEmp.PERNR) {
-                    sPernr = String(oEmp.PERNR).trim().replace(/^0+/, "");
+                    sPernr = this._normalizePernr(oEmp.PERNR);
+                    this._sCurrentPernr = sPernr;
+                    if (oOutstationModel) {
+                        oOutstationModel.setProperty("/outstationRecord/pernr", sPernr);
+                        oOutstationModel.setProperty("/outstationRecord/usr_id", sEmail);
+                    }
+                    this._applyUserFilterToTable();
                 }
             } catch (oErr) {
                 console.error("Failed reading /ZHR_EMPDETAILSSet:", oErr);
             }
 
             try {
-                const aMedRows = await this._readSet(oODataModel, "/ZHR_GetMedSet", sEmail);
-                const aDependants = aMedRows.filter(function (oRow) {
-                    const sRowPernr = String(oRow.Pernr || "").trim().replace(/^0+/, "");
-                    const sRowUsr = String(oRow.USRID_LONG || "").trim().toLowerCase();
-                    return (sPernr && sRowPernr === sPernr) ||
-                        sRowUsr === sEmail.toLowerCase() ||
-                        (sUserId && sRowUsr === sUserId);
-                });
+                const aMedRows = await this._readSet(oODataModel, "/ZHR_GetMedSet", sUpperEmail);
 
-                oLocalModel.setProperty("/dependants", aDependants);
+                // Keep all dependants belonging to this PERNR / user (1 pernr -> many dependants)
+                const aMappedDependants = aMedRows
+                    .filter(function (oRow) {
+                        const sRowPernr = String(oRow.Pernr || oRow.PERNR || "").trim().replace(/^0+/, "");
+                        const sRowUsr = String(oRow.USRID_LONG || "").trim().toLowerCase();
+                        return (sPernr && sRowPernr === sPernr) || sRowUsr === sEmail.toLowerCase();
+                    })
+                    .map(function (oRow) {
+                        return {
+                            pernr: String(oRow.Pernr || oRow.PERNR || sPernr || "").trim(),
+                            usr_id: String(oRow.USRID_LONG || sEmail).trim(),
+                            dependantName: oRow.DEPNAME || "",
+                            relationshipType: this._normalizeRelation(oRow.RELATIONTYPE),
+                            dob: oRow.DOB || oRow.GBDAT || ""
+                        };
+                    }.bind(this));
 
-                if (aDependants.length > 0) {
-                    const oFirst = aDependants[0];
-                    oLocalModel.setProperty("/outstationRecord/DEPNAME", oFirst.DEPNAME || "");
-                    oLocalModel.setProperty("/outstationRecord/RELATIONTYPE", this._normalizeRelation(oFirst.RELATIONTYPE));
+                oDependantsModel.setProperty("/dependants", aMappedDependants);
+
+                if (aMappedDependants.length > 0 && oOutstationModel) {
+                    const oFirst = aMappedDependants[0];
+                    oOutstationModel.setProperty("/outstationRecord/pernr", oFirst.pernr || sPernr);
+                    oOutstationModel.setProperty("/outstationRecord/usr_id", oFirst.usr_id || sEmail);
+                    oOutstationModel.setProperty("/outstationRecord/dependantName", oFirst.dependantName);
+                    oOutstationModel.setProperty("/outstationRecord/relation", oFirst.relationshipType);
                 }
             } catch (oErr) {
                 console.error("Failed reading /ZHR_GetMedSet:", oErr);
@@ -166,50 +238,39 @@ sap.ui.define([
 
         onSelectDependant: function (oEvent) {
             const oItem = oEvent.getParameter("selectedItem");
-            const oLocalModel = this.getView().getModel("outstation");
-            if (!oLocalModel) {
+            const oOutstationModel = this.getView().getModel("outstation");
+            if (!oOutstationModel) {
                 return;
             }
 
-            const oDependant = oItem && oItem.getBindingContext("outstation")
-                ? oItem.getBindingContext("outstation").getObject()
+            const oDependant = oItem && oItem.getBindingContext("dependants")
+                ? oItem.getBindingContext("dependants").getObject()
                 : null;
 
-            oLocalModel.setProperty("/outstationRecord/DEPNAME", oDependant ? (oDependant.DEPNAME || "") : "");
-            oLocalModel.setProperty(
-                "/outstationRecord/RELATIONTYPE",
-                oDependant ? this._normalizeRelation(oDependant.RELATIONTYPE) : ""
+            oOutstationModel.setProperty("/outstationRecord/dependantName", oDependant ? oDependant.dependantName : "");
+            oOutstationModel.setProperty(
+                "/outstationRecord/relation",
+                oDependant ? this._normalizeRelation(oDependant.relationshipType) : ""
             );
-        },
-
-        _setDialogValues: function (oData) {
-            const oRecord = oData || {};
-            const oCombo = this._byId("cboDependantSelect");
-            const oInput = this._byId("inpDependantName");
-            const oSelect = this._byId("selRelation");
-
-            if (oCombo && oCombo.setSelectedKey) {
-                oCombo.setSelectedKey(oRecord.dependantName || "");
+            if (oDependant && oDependant.pernr) {
+                oOutstationModel.setProperty("/outstationRecord/pernr", oDependant.pernr);
             }
-            if (oInput && oInput.setValue) {
-                oInput.setValue(oRecord.dependantName || "");
+            if (oDependant && oDependant.usr_id) {
+                oOutstationModel.setProperty("/outstationRecord/usr_id", oDependant.usr_id);
             }
-            if (oSelect && oSelect.setSelectedKey) {
-                oSelect.setSelectedKey(oRecord.relation || "Self");
-            }
-
-            this._byId("inpPlace")?.setValue(oRecord.place || "");
-            this._byId("dpFromDate")?.setValue(oRecord.fromDate || "");
-            this._byId("dpToDate")?.setValue(oRecord.toDate || "");
-            this._byId("txtPurposeOfVisit")?.setValue(oRecord.purposeOfVisit || "");
         },
 
         _openOutstationDialog: function (oData, bIsEdit, sEditPath) {
             const oView = this.getView();
-            const that = this;
+            const oOutstationModel = oView.getModel("outstation");
 
             this._bIsEditMode = !!bIsEdit;
             this._sEditPath = bIsEdit ? sEditPath : null;
+
+            oOutstationModel.setProperty(
+                "/outstationRecord",
+                Object.assign(this._getEmptyOutstationRecord(), oData || {})
+            );
 
             if (!this._pOutstationDialog) {
                 this._pOutstationDialog = Fragment.load({
@@ -224,7 +285,6 @@ sap.ui.define([
 
             this._pOutstationDialog.then(function (oDialog) {
                 oDialog.setTitle(bIsEdit ? "Edit Out of Station Record" : "Add Out of Station Record");
-                that._setDialogValues(oData);
                 oDialog.open();
             });
         },
@@ -234,28 +294,24 @@ sap.ui.define([
         },
 
         onHrRowPress: function (oEvent) {
-            const oContext = oEvent.getSource().getBindingContext("empModel");
+            const oContext = oEvent.getSource().getBindingContext("outstation");
             if (oContext) {
                 this._openOutstationDialog(Object.assign({}, oContext.getObject()), true, oContext.getPath());
             }
         },
 
         onSaveOutstation: function () {
-            const oCombo = this._byId("cboDependantSelect");
-            const oInput = this._byId("inpDependantName");
-            const oSelect = this._byId("selRelation");
+            const oOutstationModel = this.getView().getModel("outstation");
+            const oRecord = oOutstationModel.getProperty("/outstationRecord") || {};
 
-            const sName = (
-                (oCombo && oCombo.getSelectedKey && oCombo.getSelectedKey()) ||
-                (oInput && oInput.getValue && oInput.getValue()) ||
-                ""
-            ).trim();
-
-            const sRelation = (oSelect && oSelect.getSelectedKey && oSelect.getSelectedKey()) || "Self";
-            const sPlace = (this._byId("inpPlace")?.getValue() || "").trim();
-            const sFromDate = this._byId("dpFromDate")?.getValue() || "";
-            const sToDate = this._byId("dpToDate")?.getValue() || "";
-            const sPurpose = (this._byId("txtPurposeOfVisit")?.getValue() || "").trim();
+            const sPernr = String(oRecord.pernr || this._sCurrentPernr || "").trim();
+            const sUsrId = String(oRecord.usr_id || this._getLaunchpadEmail() || DEFAULT_EMAIL).trim();
+            const sName = String(oRecord.dependantName || "").trim();
+            const sRelation = String(oRecord.relation || "Self").trim();
+            const sPlace = String(oRecord.place || "").trim();
+            const sFromDate = String(oRecord.formdate || "").trim();
+            const sToDate = String(oRecord.todate || "").trim();
+            const sPurpose = String(oRecord.purposeToVisit || "").trim();
 
             if (!sName || !sPlace || !sFromDate || !sToDate || !sPurpose) {
                 MessageBox.error("Please fill all required fields.");
@@ -270,26 +326,25 @@ sap.ui.define([
                 return;
             }
 
-            const oEmpModel = this.getView().getModel("empModel");
-            const sCurrentEmail = (oEmpModel.getProperty("/currentEmail") || DEFAULT_EMAIL).toLowerCase();
-            const mEntry = {
+            const oPayload = {
+                pernr: sPernr,
+                usr_id: sUsrId,
                 dependantName: sName,
                 relation: sRelation,
+                formdate: sFromDate,
+                todate: sToDate,
                 place: sPlace,
-                fromDate: sFromDate,
-                toDate: sToDate,
-                purposeOfVisit: sPurpose,
-                email: sCurrentEmail
+                purposeToVisit: sPurpose
             };
 
             if (this._bIsEditMode && this._sEditPath) {
-                const oExisting = oEmpModel.getProperty(this._sEditPath) || {};
-                oEmpModel.setProperty(this._sEditPath, Object.assign({}, oExisting, mEntry));
+                const oExisting = oOutstationModel.getProperty(this._sEditPath) || {};
+                oOutstationModel.setProperty(this._sEditPath, Object.assign({}, oExisting, oPayload));
                 MessageBox.success("Out of station record updated.");
             } else {
-                const aRecords = oEmpModel.getProperty("/allOutstationRecords") || [];
-                aRecords.push(Object.assign({ id: Date.now().toString() }, mEntry));
-                oEmpModel.setProperty("/allOutstationRecords", aRecords);
+                const aRecords = oOutstationModel.getProperty("/outstationRecords") || [];
+                aRecords.push(oPayload);
+                oOutstationModel.setProperty("/outstationRecords", aRecords);
                 MessageBox.success("Out of station record saved.");
             }
 
@@ -298,8 +353,12 @@ sap.ui.define([
         },
 
         onCancelOutstation: function () {
-            this._setDialogValues(null);
-            this._byId("addOutstationDialog")?.close();
+            this.getView().getModel("outstation").setProperty("/outstationRecord", this._getEmptyOutstationRecord());
+            if (this._pOutstationDialog) {
+                this._pOutstationDialog.then(function (oDialog) {
+                    oDialog.close();
+                });
+            }
         }
     });
 });

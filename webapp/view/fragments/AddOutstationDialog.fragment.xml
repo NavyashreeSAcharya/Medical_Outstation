@@ -31,43 +31,44 @@
 
                 <f:content>
                     <Label id="lblChooseDependant" text="Select Dependant" />
-<ComboBox
-    id="cboDependantSelect"
-    width="100%"
-    placeholder="Choose dependant"
-    items="{outstation>/dependants}"
-    selectionChange=".onSelectDependant">
-    <core:Item
-        id="inpDependantName"
-        key="{outstation>DEPNAME}"
-        text="{outstation>DEPNAME}" />
-</ComboBox>
+                    <ComboBox
+                        id="cboDependantSelect"
+                        width="100%"
+                        placeholder="Choose dependant"
+                        selectedKey="{outstation>/outstationRecord/dependantName}"
+                        items="{
+                            path: 'dependants>/dependants',
+                            templateShareable: false
+                        }"
+                        selectionChange=".onSelectDependant">
+                        <core:Item id="itmSelect"
+                            key="{dependants>dependantName}"
+                            text="{dependants>dependantName}" />
+                    </ComboBox>
 
-<!-- <Label id="lblDependantName" text="Dependant's Name" required="true" />
-<Input
-    id="inpDependantName"
-    value="{outstation>/outstationRecord/DEPNAME}"
-    placeholder="Enter dependant's full name" /> -->
-
-<Label id="lblRelation" text="Relation" required="true" />
-<Select
-    id="selRelation"
-    width="100%"
-    selectedKey="{outstation>/outstationRecord/RELATIONTYPE}">
-    <core:Item id="relSelf" key="Self" text="Self" />
-    <core:Item id="relSpouse" key="Spouse" text="Spouse" />
-    <core:Item id="relSon" key="Son" text="Son" />
-    <core:Item id="relDaughter" key="Daughter" text="Daughter" />
-    <core:Item id="relFather" key="Father" text="Father" />
-    <core:Item id="relMother" key="Mother" text="Mother" />
-</Select>
+                    <Label id="lblRelation" text="Relation" required="true" />
+                    <Select
+                        id="selRelation"
+                        width="100%"
+                        selectedKey="{outstation>/outstationRecord/relation}">
+                        <core:Item id="relSelf" key="Self" text="Self" />
+                        <core:Item id="relSpouse" key="Spouse" text="Spouse" />
+                        <core:Item id="relSon" key="Son" text="Son" />
+                        <core:Item id="relDaughter" key="Daughter" text="Daughter" />
+                        <core:Item id="relFather" key="Father" text="Father" />
+                        <core:Item id="relMother" key="Mother" text="Mother" />
+                    </Select>
 
                     <Label id="lblPlace" text="Place" required="true" />
-                    <Input id="inpPlace" placeholder="Enter city or hospital location" />
+                    <Input
+                        id="inpPlace"
+                        value="{outstation>/outstationRecord/place}"
+                        placeholder="Enter city or hospital location" />
 
                     <Label id="lblFromDate" text="From Date" required="true" />
                     <DatePicker
                         id="dpFromDate"
+                        value="{outstation>/outstationRecord/formdate}"
                         valueFormat="yyyy-MM-dd"
                         displayFormat="dd-MM-yyyy"
                         placeholder="Select start date" />
@@ -75,6 +76,7 @@
                     <Label id="lblToDate" text="To Date" required="true" />
                     <DatePicker
                         id="dpToDate"
+                        value="{outstation>/outstationRecord/todate}"
                         valueFormat="yyyy-MM-dd"
                         displayFormat="dd-MM-yyyy"
                         placeholder="Select end date" />
@@ -82,6 +84,7 @@
                     <Label id="lblPurposeOfVisit" text="Purpose of Visit" required="true" />
                     <TextArea
                         id="txtPurposeOfVisit"
+                        value="{outstation>/outstationRecord/purposeToVisit}"
                         rows="3"
                         placeholder="Briefly describe the medical purpose" />
                 </f:content>
