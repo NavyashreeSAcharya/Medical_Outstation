@@ -50,7 +50,7 @@
                                 growing="true"
                                 growingThreshold="25"
                                 noDataText="No out of station Records found."
-                                items="{outstation>/outstationRecords}">
+                                items="{form>/outstationRecords}">
                                 <m:headerToolbar>
                                     <m:OverflowToolbar id="idempClaimsToolbar">
                                         <m:content>
@@ -98,11 +98,11 @@
                                 <m:items>
                                     <m:ColumnListItem id="idempClaimRow" vAlign="Middle">
                                         <m:cells>
-                                            <m:Text id="idempCellDependantName" text="{outstation>dependantName}" />
-                                            <m:Text id="idempCellRelation" text="{outstation>relation}" />
-                                            <m:Text id="idempCellPlace" text="{outstation>place}" />
+                                            <m:Text id="idempCellDependantName" text="{form>dependantName}" />
+                                            <m:Text id="idempCellRelation" text="{form>relation}" />
+                                            <m:Text id="idempCellPlace" text="{form>place}" />
                                             <m:Text id="idempCellFromDate" text="{
-                                                path: 'outstation>formdate',
+                                                path: 'form>formdate',
                                                 type: 'sap.ui.model.type.Date',
                                                 formatOptions: {
                                                     source: {
@@ -112,7 +112,7 @@
                                                 }
                                             }" />
                                             <m:Text id="idempCellToDate" text="{
-                                                path: 'outstation>todate',
+                                                path: 'form>todate',
                                                 type: 'sap.ui.model.type.Date',
                                                 formatOptions: {
                                                     source: {
@@ -121,7 +121,7 @@
                                                     pattern: 'dd-MM-yyyy'
                                                 }
                                             }" />
-                                            <m:Text id="idempCellPurposeOfVisit" text="{outstation>purposeToVisit}" maxLines="2" />
+                                            <m:Text id="idempCellPurposeOfVisit" text="{form>purposeToVisit}" maxLines="2" />
                                         </m:cells>
                                     </m:ColumnListItem>
                                 </m:items>
@@ -147,7 +147,7 @@
                                 growing="true"
                                 growingThreshold="25"
                                 noDataText="No out of station Records found."
-                                items="{outstation>/outstationRecords}">
+                                items="{form>/outstationRecords}">
                                 <m:headerToolbar>
                                     <m:OverflowToolbar id="idhrClaimsToolbar">
                                         <m:content>
@@ -172,6 +172,15 @@
                                 </m:headerToolbar>
 
                                 <m:columns>
+                                    <m:Column id="idhrColPernr">
+                                        <m:Text id="idhrHdrPernr" text="Employee Code" />
+                                    </m:Column>
+                                    <m:Column id="idhrColEmpName">
+                                        <m:Text id="idhrHdrEmpName" text="Employee Name" />
+                                    </m:Column>
+                                    <m:Column id="idhrColEmpDesg">
+                                        <m:Text id="idhrHdrEmpDesg" text="Employee Designation" />
+                                    </m:Column>
                                     <m:Column id="idhrColDependantName">
                                         <m:Text id="idhrHdrDependantName" text="Dependant's Name" />
                                     </m:Column>
@@ -199,11 +208,14 @@
                                         vAlign="Middle"
                                         press=".onHrRowPress">
                                         <m:cells>
-                                            <m:Text id="idhrCellDependantName" text="{outstation>dependantName}" />
-                                            <m:Text id="idhrCellRelation" text="{outstation>relation}" />
-                                            <m:Text id="idhrCellPlace" text="{outstation>place}" />
+                                             <m:Text id="idhrCellPernr" text="{form>pernr}" />
+                                             <m:Text id="idhrCellEmpName" text="{form>empName}" />
+                                             <m:Text id="idhrCellEmpDesg" text="{form>designation}" />
+                                            <m:Text id="idhrCellDependantName" text="{form>dependantName}" />
+                                            <m:Text id="idhrCellRelation" text="{form>relation}" />
+                                            <m:Text id="idhrCellPlace" text="{form>place}" />
                                             <m:Text id="idhrCellFromDate" text="{
-                                                path: 'outstation>formdate',
+                                                path: 'form>formdate',
                                                 type: 'sap.ui.model.type.Date',
                                                 formatOptions: {
                                                     source: {
@@ -213,7 +225,7 @@
                                                 }
                                             }" />
                                             <m:Text id="idhrCellToDate" text="{
-                                                path: 'outstation>todate',
+                                                path: 'form>todate',
                                                 type: 'sap.ui.model.type.Date',
                                                 formatOptions: {
                                                     source: {
@@ -222,7 +234,7 @@
                                                     pattern: 'dd-MM-yyyy'
                                                 }
                                             }" />
-                                            <m:Text id="idhrCellPurposeOfVisit" text="{outstation>purposeToVisit}" maxLines="2" />
+                                            <m:Text id="idhrCellPurposeOfVisit" text="{form>purposeToVisit}" maxLines="2" />
                                         </m:cells>
                                     </m:ColumnListItem>
                                 </m:items>

@@ -14,10 +14,13 @@ sap.ui.define([
     return Controller.extend("outstation.medicaloutstation.controller.Outstation", {
 
         _getEmptyOutstationRecord: function () {
+            const oFormModel = this.getView && this.getView().getModel("form");
             const sEmail = (this._getLaunchpadEmail() || DEFAULT_EMAIL).trim();
             return {
                 pernr: this._sCurrentPernr || "",
                 usr_id: sEmail,
+                empName: (oFormModel && oFormModel.getProperty("/empName")) || "",
+                designation: (oFormModel && oFormModel.getProperty("/designation")) || "",
                 dependantName: "",
                 relation: "Self",
                 formdate: "",
@@ -31,16 +34,13 @@ sap.ui.define([
             this._sCurrentPernr = "";
             this._sSearchQuery = "";
 
-            const oDependantsModel = new JSONModel({
-                dependants: []
-            });
-            this.getView().setModel(oDependantsModel, "dependants");
-
-            const oOutstationModel = new JSONModel({
-                outstationRecord: this._getEmptyOutstationRecord(),
+            const oFormModel = new JSONModel({
+                empName: "",
+                designation: "",
+                dependants: [],
                 outstationRecords: []
             });
-            this.getView().setModel(oOutstationModel, "outstation");
+            this.getView().setModel(oFormModel, "form");
 
             this._applyUserFilterToTable();
             this._loadDependantsFromDestinationService();
@@ -81,6 +81,8 @@ sap.ui.define([
                 filters: [
                     new Filter("pernr", FilterOperator.Contains, sQuery),
                     new Filter("usr_id", FilterOperator.Contains, sQuery),
+                    new Filter("empName", FilterOperator.Contains, sQuery),
+                    new Filter("designation", FilterOperator.Contains, sQuery),
                     new Filter("dependantName", FilterOperator.Contains, sQuery),
                     new Filter("relation", FilterOperator.Contains, sQuery),
                     new Filter("formdate", FilterOperator.Contains, sQuery),
@@ -175,10 +177,9 @@ sap.ui.define([
 
         _loadDependantsFromDestinationService: async function () {
             const oODataModel = this.getOwnerComponent().getModel() || this.getView().getModel();
-            const oDependantsModel = this.getView().getModel("dependants");
-            const oOutstationModel = this.getView().getModel("outstation");
+            const oFormModel = this.getView().getModel("form");
 
-            if (!oODataModel || !oDependantsModel) {
+            if (!oODataModel || !oFormModel) {
                 return;
             }
 
@@ -186,17 +187,28 @@ sap.ui.define([
             const sUpperEmail = sEmail.toUpperCase();
 
             let sPernr = "";
+            let sEmpName = "";
+            let sDesignation = "";
+
             try {
                 const aEmployees = await this._readSet(oODataModel, "/ZHR_EMPDETAILSSet", sUpperEmail);
                 const oEmp = aEmployees[0];
-                if (oEmp && oEmp.PERNR) {
-                    sPernr = this._normalizePernr(oEmp.PERNR);
-                    this._sCurrentPernr = sPernr;
-                    if (oOutstationModel) {
-                        oOutstationModel.setProperty("/outstationRecord/pernr", sPernr);
-                        oOutstationModel.setProperty("/outstationRecord/usr_id", sEmail);
+                if (oEmp) {
+                    sEmpName = String(oEmp.ENAME || "").trim();
+                    sDesignation = String(oEmp.DESIGNATION || "").trim();
+
+                    oFormModel.setProperty("/empName", sEmpName);
+                    oFormModel.setProperty("/designation", sDesignation);
+                    oFormModel.setProperty("/outstationRecord/empName", sEmpName);
+                    oFormModel.setProperty("/outstationRecord/designation", sDesignation);
+
+                    if (oEmp.PERNR) {
+                        sPernr = this._normalizePernr(oEmp.PERNR);
+                        this._sCurrentPernr = sPernr;
+                        oFormModel.setProperty("/outstationRecord/pernr", sPernr);
+                        oFormModel.setProperty("/outstationRecord/usr_id", sEmail);
+                        this._applyUserFilterToTable();
                     }
-                    this._applyUserFilterToTable();
                 }
             } catch (oErr) {
                 console.error("Failed reading /ZHR_EMPDETAILSSet:", oErr);
@@ -222,14 +234,16 @@ sap.ui.define([
                         };
                     }.bind(this));
 
-                oDependantsModel.setProperty("/dependants", aMappedDependants);
+                oFormModel.setProperty("/dependants", aMappedDependants);
 
-                if (aMappedDependants.length > 0 && oOutstationModel) {
+                if (aMappedDependants.length > 0) {
                     const oFirst = aMappedDependants[0];
-                    oOutstationModel.setProperty("/outstationRecord/pernr", oFirst.pernr || sPernr);
-                    oOutstationModel.setProperty("/outstationRecord/usr_id", oFirst.usr_id || sEmail);
-                    oOutstationModel.setProperty("/outstationRecord/dependantName", oFirst.dependantName);
-                    oOutstationModel.setProperty("/outstationRecord/relation", oFirst.relationshipType);
+                    oFormModel.setProperty("/outstationRecord/pernr", oFirst.pernr || sPernr);
+                    oFormModel.setProperty("/outstationRecord/usr_id", oFirst.usr_id || sEmail);
+                    oFormModel.setProperty("/outstationRecord/empName", sEmpName);
+                    oFormModel.setProperty("/outstationRecord/designation", sDesignation);
+                    oFormModel.setProperty("/outstationRecord/dependantName", oFirst.dependantName);
+                    oFormModel.setProperty("/outstationRecord/relation", oFirst.relationshipType);
                 }
             } catch (oErr) {
                 console.error("Failed reading /ZHR_GetMedSet:", oErr);
@@ -238,36 +252,36 @@ sap.ui.define([
 
         onSelectDependant: function (oEvent) {
             const oItem = oEvent.getParameter("selectedItem");
-            const oOutstationModel = this.getView().getModel("outstation");
-            if (!oOutstationModel) {
+            const oFormModel = this.getView().getModel("form");
+            if (!oFormModel) {
                 return;
             }
 
-            const oDependant = oItem && oItem.getBindingContext("dependants")
-                ? oItem.getBindingContext("dependants").getObject()
+            const oDependant = oItem && oItem.getBindingContext("form")
+                ? oItem.getBindingContext("form").getObject()
                 : null;
 
-            oOutstationModel.setProperty("/outstationRecord/dependantName", oDependant ? oDependant.dependantName : "");
-            oOutstationModel.setProperty(
+            oFormModel.setProperty("/outstationRecord/dependantName", oDependant ? oDependant.dependantName : "");
+            oFormModel.setProperty(
                 "/outstationRecord/relation",
                 oDependant ? this._normalizeRelation(oDependant.relationshipType) : ""
             );
             if (oDependant && oDependant.pernr) {
-                oOutstationModel.setProperty("/outstationRecord/pernr", oDependant.pernr);
+                oFormModel.setProperty("/outstationRecord/pernr", oDependant.pernr);
             }
             if (oDependant && oDependant.usr_id) {
-                oOutstationModel.setProperty("/outstationRecord/usr_id", oDependant.usr_id);
+                oFormModel.setProperty("/outstationRecord/usr_id", oDependant.usr_id);
             }
         },
 
         _openOutstationDialog: function (oData, bIsEdit, sEditPath) {
             const oView = this.getView();
-            const oOutstationModel = oView.getModel("outstation");
+            const oFormModel = oView.getModel("form");
 
             this._bIsEditMode = !!bIsEdit;
             this._sEditPath = bIsEdit ? sEditPath : null;
 
-            oOutstationModel.setProperty(
+            oFormModel.setProperty(
                 "/outstationRecord",
                 Object.assign(this._getEmptyOutstationRecord(), oData || {})
             );
@@ -294,18 +308,20 @@ sap.ui.define([
         },
 
         onHrRowPress: function (oEvent) {
-            const oContext = oEvent.getSource().getBindingContext("outstation");
+            const oContext = oEvent.getSource().getBindingContext("form");
             if (oContext) {
                 this._openOutstationDialog(Object.assign({}, oContext.getObject()), true, oContext.getPath());
             }
         },
 
         onSaveOutstation: function () {
-            const oOutstationModel = this.getView().getModel("outstation");
-            const oRecord = oOutstationModel.getProperty("/outstationRecord") || {};
+            const oFormModel = this.getView().getModel("form");
+            const oRecord = oFormModel.getProperty("/outstationRecord") || {};
 
-            const sPernr = String(oRecord.pernr || this._sCurrentPernr || "").trim();
+            const sPernr = this._normalizePernr(oRecord.pernr || this._sCurrentPernr || "");
             const sUsrId = String(oRecord.usr_id || this._getLaunchpadEmail() || DEFAULT_EMAIL).trim();
+            const sEmpName = String(oRecord.empName || oFormModel.getProperty("/empName") || "").trim();
+            const sDesignation = String(oRecord.designation || oFormModel.getProperty("/designation") || "").trim();
             const sName = String(oRecord.dependantName || "").trim();
             const sRelation = String(oRecord.relation || "Self").trim();
             const sPlace = String(oRecord.place || "").trim();
@@ -329,6 +345,8 @@ sap.ui.define([
             const oPayload = {
                 pernr: sPernr,
                 usr_id: sUsrId,
+                empName: sEmpName,
+                designation: sDesignation,
                 dependantName: sName,
                 relation: sRelation,
                 formdate: sFromDate,
@@ -338,13 +356,13 @@ sap.ui.define([
             };
 
             if (this._bIsEditMode && this._sEditPath) {
-                const oExisting = oOutstationModel.getProperty(this._sEditPath) || {};
-                oOutstationModel.setProperty(this._sEditPath, Object.assign({}, oExisting, oPayload));
+                const oExisting = oFormModel.getProperty(this._sEditPath) || {};
+                oFormModel.setProperty(this._sEditPath, Object.assign({}, oExisting, oPayload));
                 MessageBox.success("Out of station record updated.");
             } else {
-                const aRecords = oOutstationModel.getProperty("/outstationRecords") || [];
+                const aRecords = oFormModel.getProperty("/outstationRecords") || [];
                 aRecords.push(oPayload);
-                oOutstationModel.setProperty("/outstationRecords", aRecords);
+                oFormModel.setProperty("/outstationRecords", aRecords);
                 MessageBox.success("Out of station record saved.");
             }
 
@@ -353,7 +371,7 @@ sap.ui.define([
         },
 
         onCancelOutstation: function () {
-            this.getView().getModel("outstation").setProperty("/outstationRecord", this._getEmptyOutstationRecord());
+            this.getView().getModel("form").setProperty("/outstationRecord", this._getEmptyOutstationRecord());
             if (this._pOutstationDialog) {
                 this._pOutstationDialog.then(function (oDialog) {
                     oDialog.close();

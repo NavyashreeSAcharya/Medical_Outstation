@@ -35,22 +35,22 @@
                         id="cboDependantSelect"
                         width="100%"
                         placeholder="Choose dependant"
-                        selectedKey="{outstation>/outstationRecord/dependantName}"
+                        selectedKey="{form>/outstationRecord/dependantName}"
                         items="{
-                            path: 'dependants>/dependants',
+                            path: 'form>/dependants',
                             templateShareable: false
                         }"
                         selectionChange=".onSelectDependant">
                         <core:Item id="itmSelect"
-                            key="{dependants>dependantName}"
-                            text="{dependants>dependantName}" />
+                            key="{form>dependantName}"
+                            text="{form>dependantName}" />
                     </ComboBox>
 
                     <Label id="lblRelation" text="Relation" required="true" />
                     <Select
                         id="selRelation"
                         width="100%"
-                        selectedKey="{outstation>/outstationRecord/relation}">
+                        selectedKey="{form>/outstationRecord/relation}">
                         <core:Item id="relSelf" key="Self" text="Self" />
                         <core:Item id="relSpouse" key="Spouse" text="Spouse" />
                         <core:Item id="relSon" key="Son" text="Son" />
@@ -62,13 +62,13 @@
                     <Label id="lblPlace" text="Place" required="true" />
                     <Input
                         id="inpPlace"
-                        value="{outstation>/outstationRecord/place}"
+                        value="{form>/outstationRecord/place}"
                         placeholder="Enter city or hospital location" />
 
                     <Label id="lblFromDate" text="From Date" required="true" />
                     <DatePicker
                         id="dpFromDate"
-                        value="{outstation>/outstationRecord/formdate}"
+                        value="{form>/outstationRecord/formdate}"
                         valueFormat="yyyy-MM-dd"
                         displayFormat="dd-MM-yyyy"
                         placeholder="Select start date" />
@@ -76,7 +76,7 @@
                     <Label id="lblToDate" text="To Date" required="true" />
                     <DatePicker
                         id="dpToDate"
-                        value="{outstation>/outstationRecord/todate}"
+                        value="{form>/outstationRecord/todate}"
                         valueFormat="yyyy-MM-dd"
                         displayFormat="dd-MM-yyyy"
                         placeholder="Select end date" />
@@ -84,7 +84,7 @@
                     <Label id="lblPurposeOfVisit" text="Purpose of Visit" required="true" />
                     <TextArea
                         id="txtPurposeOfVisit"
-                        value="{outstation>/outstationRecord/purposeToVisit}"
+                        value="{form>/outstationRecord/purposeToVisit}"
                         rows="3"
                         placeholder="Briefly describe the medical purpose" />
                 </f:content>
