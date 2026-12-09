@@ -19,8 +19,6 @@ sap.ui.define([
             return {
                 pernr: this._sCurrentPernr || "",
                 usr_id: sEmail,
-                empName: (oFormModel && oFormModel.getProperty("/empName")) || "",
-                designation: (oFormModel && oFormModel.getProperty("/designation")) || "",
                 dependantName: "",
                 relation: "Self",
                 formdate: "",
@@ -160,21 +158,6 @@ sap.ui.define([
             });
         },
 
-        _normalizeRelation: function (sRelation) {
-            const sKey = (sRelation || "").trim().toLowerCase();
-            const mMap = {
-                self: "Self",
-                spouse: "Spouse",
-                husband: "Spouse",
-                wife: "Spouse",
-                son: "Son",
-                daughter: "Daughter",
-                father: "Father",
-                mother: "Mother"
-            };
-            return mMap[sKey] || (sRelation || "").trim();
-        },
-
         _loadDependantsFromDestinationService: async function () {
             const oODataModel = this.getOwnerComponent().getModel() || this.getView().getModel();
             const oFormModel = this.getView().getModel("form");
@@ -229,7 +212,7 @@ sap.ui.define([
                             pernr: String(oRow.Pernr || oRow.PERNR || sPernr || "").trim(),
                             usr_id: String(oRow.USRID_LONG || sEmail).trim(),
                             dependantName: oRow.DEPNAME || "",
-                            relationshipType: this._normalizeRelation(oRow.RELATIONTYPE),
+                            relationshipType: oRow.RELATIONTYPE || "",
                             dob: oRow.DOB || oRow.GBDAT || ""
                         };
                     }.bind(this));
@@ -251,28 +234,28 @@ sap.ui.define([
         },
 
         onSelectDependant: function (oEvent) {
-            const oItem = oEvent.getParameter("selectedItem");
-            const oFormModel = this.getView().getModel("form");
-            if (!oFormModel) {
-                return;
-            }
+    const oComboBox = oEvent.getSource();
+    const oItem = oEvent.getParameter("selectedItem");
+    const oFormModel = this.getView().getModel("form");
 
-            const oDependant = oItem && oItem.getBindingContext("form")
-                ? oItem.getBindingContext("form").getObject()
-                : null;
+    if (!oFormModel || !oItem) {
+        return;
+    }
 
-            oFormModel.setProperty("/outstationRecord/dependantName", oDependant ? oDependant.dependantName : "");
-            oFormModel.setProperty(
-                "/outstationRecord/relation",
-                oDependant ? this._normalizeRelation(oDependant.relationshipType) : ""
-            );
-            if (oDependant && oDependant.pernr) {
-                oFormModel.setProperty("/outstationRecord/pernr", oDependant.pernr);
-            }
-            if (oDependant && oDependant.usr_id) {
-                oFormModel.setProperty("/outstationRecord/usr_id", oDependant.usr_id);
-            }
-        },
+    const oDependant = oItem.getBindingContext("form").getObject();
+
+    oFormModel.setProperty("/outstationRecord/dependantName", oDependant.dependantName || "");
+    oFormModel.setProperty("/outstationRecord/relation", oDependant.relationshipType || "");
+
+    if (oDependant.pernr) {
+        oFormModel.setProperty("/outstationRecord/pernr", oDependant.pernr);
+    }
+    if (oDependant.usr_id) {
+        oFormModel.setProperty("/outstationRecord/usr_id", oDependant.usr_id);
+    }
+
+    oComboBox.close();
+},
 
         _openOutstationDialog: function (oData, bIsEdit, sEditPath) {
             const oView = this.getView();

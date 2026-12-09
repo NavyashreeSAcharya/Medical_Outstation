@@ -30,22 +30,23 @@
                 singleContainerFullSize="false">
 
                 <f:content>
-                    <Label id="lblChooseDependant" text="Select Dependant" />
-                    <ComboBox
-                        id="cboDependantSelect"
-                        width="100%"
-                        placeholder="Choose dependant"
-                        selectedKey="{form>/outstationRecord/dependantName}"
-                        items="{
-                            path: 'form>/dependants',
-                            templateShareable: false
-                        }"
-                        selectionChange=".onSelectDependant">
-                        <core:Item id="itmSelect"
-                            key="{form>dependantName}"
-                            text="{form>dependantName}" />
-                    </ComboBox>
-
+                   <Label id="lblChooseDependant" text="Select Dependant" />
+<ComboBox
+    id="cboDependantSelect"
+    width="100%"
+    placeholder="Choose dependant"
+    value="{form>/outstationRecord/dependantName}"
+    items="{
+        path: 'form>/dependants',
+        templateShareable: false
+    }"
+    change=".onSelectDependant"
+    selectionChange=".onSelectDependant">
+    <core:Item
+        id="itmSelect"
+        key="{form>dependantName}"
+        text="{form>dependantName}" />
+</ComboBox>
                     <Label id="lblRelation" text="Relation" required="true" />
                     <Select
                         id="selRelation"
