@@ -160,13 +160,6 @@
                                                 placeholder="Search dependant, place, relation..."
                                                 search=".onSearchOutstation"
                                                 liveChange=".onSearchOutstation" />
-
-                                            <m:Button
-                                                id="idbtnHrAddOutstation"
-                                                text="Add Out of Station Record"
-                                                type="Emphasized"
-                                                icon="sap-icon://add"
-                                                press=".OnAddOutStation" />
                                         </m:content>
                                     </m:OverflowToolbar>
                                 </m:headerToolbar>

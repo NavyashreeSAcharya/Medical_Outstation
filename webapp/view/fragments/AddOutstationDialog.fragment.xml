@@ -51,7 +51,7 @@
                     <Select
                         id="selRelation"
                         width="100%"
-                        selectedKey="{form>/outstationRecord/relation}">
+                        selectedKey="{form>/outstationRecord/relation}" >
                         <core:Item id="relSelf" key="Self" text="Self" />
                         <core:Item id="relSpouse" key="Spouse" text="Spouse" />
                         <core:Item id="relSon" key="Son" text="Son" />
