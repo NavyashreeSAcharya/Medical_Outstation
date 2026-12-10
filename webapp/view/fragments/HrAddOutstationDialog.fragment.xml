@@ -1,0 +1,130 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+
+    <Dialog
+        id="hrAddOutstationDialog"
+        title="Add Out of Station Record"
+        contentWidth="32rem"
+        resizable="true"
+        draggable="true">
+
+        <content>
+            <f:SimpleForm
+                id="hrAddOutstationForm"
+                editable="true"
+                layout="ResponsiveGridLayout"
+                labelSpanXL="4"
+                labelSpanL="4"
+                labelSpanM="4"
+                labelSpanS="12"
+                adjustLabelSpan="false"
+                emptySpanXL="0"
+                emptySpanL="0"
+                emptySpanM="0"
+                emptySpanS="0"
+                columnsXL="1"
+                columnsL="1"
+                columnsM="1"
+                singleContainerFullSize="false">
+
+                <f:content>
+                    <Label id="lblHrEmpPernr" text="Employee PERNR" required="true" />
+                    <ComboBox
+                        id="cboHrEmpPernr"
+                        width="100%"
+                        placeholder="Type or select PERNR"
+                        value="{form>/outstationRecord/pernr}"
+                        showSecondaryValues="true"
+                        filterSecondaryValues="true"
+                        items="{
+                            path: 'form>/hrPernrSuggestions',
+                            templateShareable: false
+                        }"
+                        change=".onHrPernrSelect"
+                        selectionChange=".onHrPernrSelect">
+                        <core:ListItem id="pernrItems"
+                            key="{form>pernr}"
+                            text="{form>pernr}"
+                            additionalText="{form>empName}" />
+                    </ComboBox>
+
+                    <Label id="lblHrChooseDependant" text="Select Dependant" />
+                    <ComboBox
+                        id="cboHrDependantSelect"
+                        width="100%"
+                        placeholder="Choose dependant"
+                        value="{form>/outstationRecord/dependantName}"
+                        items="{
+                            path: 'form>/dependants',
+                            templateShareable: false
+                        }"
+                        change=".onSelectDependant"
+                        selectionChange=".onSelectDependant">
+                        <core:Item id="dependantsItems"
+                            key="{form>dependantName}"
+                            text="{form>dependantName}" />
+                    </ComboBox>
+
+                    <Label id="lblHrRelation" text="Relation" required="true" />
+                    <Select
+                        id="selHrRelation"
+                        width="100%"
+                        selectedKey="{form>/outstationRecord/relation}">
+                        <core:Item id="hrRelSelf" key="Self" text="Self" />
+                        <core:Item id="hrRelSpouse" key="Spouse" text="Spouse" />
+                        <core:Item id="hrRelSon" key="Son" text="Son" />
+                        <core:Item id="hrRelDaughter" key="Daughter" text="Daughter" />
+                        <core:Item id="hrRelFather" key="Father" text="Father" />
+                        <core:Item id="hrRelMother" key="Mother" text="Mother" />
+                    </Select>
+
+                    <Label id="lblHrPlace" text="Place" required="true" />
+                    <Input
+                        id="inpHrPlace"
+                        value="{form>/outstationRecord/place}"
+                        placeholder="Enter city or hospital location" />
+
+                    <Label id="lblHrFromDate" text="From Date" required="true" />
+                    <DatePicker
+                        id="dpHrFromDate"
+                        value="{form>/outstationRecord/formdate}"
+                        valueFormat="yyyy-MM-dd"
+                        displayFormat="dd-MM-yyyy"
+                        placeholder="Select start date" />
+
+                    <Label id="lblHrToDate" text="To Date" required="true" />
+                    <DatePicker
+                        id="dpHrToDate"
+                        value="{form>/outstationRecord/todate}"
+                        valueFormat="yyyy-MM-dd"
+                        displayFormat="dd-MM-yyyy"
+                        placeholder="Select end date" />
+
+                    <Label id="lblHrPurposeOfVisit" text="Purpose of Visit" required="true" />
+                    <TextArea
+                        id="txtHrPurposeOfVisit"
+                        value="{form>/outstationRecord/purposeToVisit}"
+                        rows="3"
+                        placeholder="Briefly describe the medical purpose" />
+                </f:content>
+            </f:SimpleForm>
+        </content>
+
+        <beginButton>
+            <Button
+                id="btnHrSaveOutstation"
+                text="Submit"
+                type="Emphasized"
+                press=".onSaveOutstation" />
+        </beginButton>
+        <endButton>
+            <Button
+                id="btnHrCancelOutstation"
+                text="Cancel"
+                press=".onCancelOutstation" />
+        </endButton>
+
+    </Dialog>
+</core:FragmentDefinition>
