@@ -307,12 +307,12 @@ sap.ui.define([
             }
 
             const sRawRelation = String(oDependant.relationshipType || oDependant.relation || "").trim();
-const sRelation = sRawRelation
-    ? sRawRelation.charAt(0).toUpperCase() + sRawRelation.slice(1).toLowerCase()
-    : "";
+            const sRelation = sRawRelation
+                ? sRawRelation.charAt(0).toUpperCase() + sRawRelation.slice(1).toLowerCase()
+                : "";
 
-oFormModel.setProperty("/outstationRecord/dependantName", oDependant.dependantName || "");
-oFormModel.setProperty("/outstationRecord/relation", sRelation);
+            oFormModel.setProperty("/outstationRecord/dependantName", oDependant.dependantName || "");
+            oFormModel.setProperty("/outstationRecord/relation", sRelation);
             if (oDependant.pernr) {
                 oFormModel.setProperty("/outstationRecord/pernr", oDependant.pernr);
             }
@@ -356,9 +356,16 @@ oFormModel.setProperty("/outstationRecord/relation", sRelation);
 
             const oFromDate = new Date(sFromDate);
             const oToDate = new Date(sToDate);
+            const oNow = new Date();
+            const oToday = new Date(oNow.getFullYear(), oNow.getMonth(), oNow.getDate());
 
             if (!isNaN(oFromDate.getTime()) && !isNaN(oToDate.getTime()) && oToDate < oFromDate) {
                 MessageBox.error("To Date cannot be before From Date.");
+                return;
+            }
+
+            if (oFromDate < oToday || oToDate < oToday) {
+                MessageBox.error("Back dates are not allowed. Dates cannot be before today.");
                 return;
             }
 
