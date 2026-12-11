@@ -71,6 +71,7 @@
                     <Select
                         id="selHrRelation"
                         width="100%"
+                        editable="false"
                         selectedKey="{form>/outstationRecord/relation}">
                         <core:Item id="hrRelSelf" key="Self" text="Self" />
                         <core:Item id="hrRelSpouse" key="Spouse" text="Spouse" />

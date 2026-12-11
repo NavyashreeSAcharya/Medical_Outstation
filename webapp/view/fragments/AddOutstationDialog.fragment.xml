@@ -47,10 +47,11 @@
         key="{form>dependantName}"
         text="{form>dependantName}" />
 </ComboBox>
-                    <Label id="lblRelation" text="Relation" required="true" />
+                    <Label id="lblRelation" text="Relation" required="true"/>
                     <Select
                         id="selRelation"
                         width="100%"
+                        editable="false"
                         selectedKey="{form>/outstationRecord/relation}" >
                         <core:Item id="relSelf" key="Self" text="Self" />
                         <core:Item id="relSpouse" key="Spouse" text="Spouse" />
