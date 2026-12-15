@@ -1,6 +1,32 @@
 {
+  "xsappname": "MedicalOutstation",
+  "tenant-mode": "dedicated",
   "description": "Security profile of called application",
-  "scopes": [],
+  "scopes": [
+     {
+      "name": "$XSAPPNAME.OutstationUser",
+      "description": "Create Outstation Records"
+    },
+    {
+      "name": "$XSAPPNAME.OutstationHR",
+      "description": "Review Outstation Records"
+    }
+  ],
   "attributes": [],
-  "role-templates": []
+  "role-templates": [
+    {
+      "name": "OutstationUser",
+      "description": "Employee",
+      "scope-references": [
+        "$XSAPPNAME.OutstationUser"
+      ]
+    },
+    {
+      "name": "OutstationHR",
+      "description": "HR",
+      "scope-references": [
+        "$XSAPPNAME.OutstationHR"
+      ]
+    }
+  ]
 }

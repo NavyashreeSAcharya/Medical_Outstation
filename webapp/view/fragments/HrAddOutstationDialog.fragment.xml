@@ -30,25 +30,13 @@
                 singleContainerFullSize="false">
 
                 <f:content>
-                    <Label id="lblHrEmpPernr" text="Employee PERNR" required="true" />
-                    <ComboBox
-                        id="cboHrEmpPernr"
-                        width="100%"
-                        placeholder="Type or select PERNR"
-                        value="{form>/outstationRecord/pernr}"
-                        showSecondaryValues="true"
-                        filterSecondaryValues="true"
-                        items="{
-                            path: 'form>/hrPernrSuggestions',
-                            templateShareable: false
-                        }"
-                        change=".onHrPernrSelect"
-                        selectionChange=".onHrPernrSelect">
-                        <core:ListItem id="pernrItems"
-                            key="{form>pernr}"
-                            text="{form>pernr}"
-                            additionalText="{form>empName}" />
-                    </ComboBox>
+                    <Label id="lblHrEmpPernr" text="Employee Email" required="true" />
+        <Input
+            id="inpHrEmpPernr"
+            value="{form>/outstationRecord/usr_id}"
+            placeholder="Enter Email"
+            change=".onHrPernrChange"
+            liveChange=".onHrPernrLiveChange" />
 
                     <Label id="lblHrChooseDependant" text="Select Dependant" />
                     <ComboBox
@@ -73,12 +61,12 @@
                         width="100%"
                         editable="false"
                         selectedKey="{form>/outstationRecord/relation}">
-                        <core:Item id="hrRelSelf" key="Self" text="Self" />
-                        <core:Item id="hrRelSpouse" key="Spouse" text="Spouse" />
-                        <core:Item id="hrRelSon" key="Son" text="Son" />
-                        <core:Item id="hrRelDaughter" key="Daughter" text="Daughter" />
-                        <core:Item id="hrRelFather" key="Father" text="Father" />
-                        <core:Item id="hrRelMother" key="Mother" text="Mother" />
+                        <core:Item id="hrRelSelf" key="SELF" text="Self" />
+<core:Item id="hrRelSpouse" key="SPOUSE" text="Spouse" />
+<core:Item id="hrRelSon" key="SON" text="Son" />
+<core:Item id="hrRelDaughter" key="DAUGHTER" text="Daughter" />
+<core:Item id="hrRelFather" key="FATHER" text="Father" />
+<core:Item id="hrRelMother" key="MOTHER" text="Mother" />
                     </Select>
 
                     <Label id="lblHrPlace" text="Place" required="true" />

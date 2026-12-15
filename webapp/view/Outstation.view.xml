@@ -38,6 +38,7 @@
             <ObjectPageSection
                 id="idempClaimsSection"
                 titleUppercase="false"
+               
                 title="Employee">
                 <subSections>
                     <ObjectPageSubSection
@@ -99,7 +100,7 @@
                                     <m:ColumnListItem id="idempClaimRow" vAlign="Middle">
                                         <m:cells>
                                             <m:Text id="idempCellDependantName" text="{form>dependantName}" />
-                                            <m:Text id="idempCellRelation" text="{form>relation}" />
+                                            <m:Text id="idempCellRelation" text="{= ${form>relation} ? (${form>relation}.slice(0, 1).toUpperCase() + ${form>relation}.slice(1).toLowerCase()) : 'Self' }" />
                                             <m:Text id="idempCellPlace" text="{form>place}" />
                                             <m:Text id="idempCellFromDate" text="{
                                                 path: 'form>formdate',
@@ -135,6 +136,7 @@
             <ObjectPageSection
                 id="idhrClaimsSection"
                 titleUppercase="false"
+              
                 title="HR">
                 <subSections>
                     <ObjectPageSubSection
@@ -213,7 +215,7 @@
                                              <m:Text id="idhrCellEmpName" text="{form>empName}" />
                                              <m:Text id="idhrCellEmpDesg" text="{form>designation}" />
                                             <m:Text id="idhrCellDependantName" text="{form>dependantName}" />
-                                            <m:Text id="idhrCellRelation" text="{form>relation}" />
+                                            <m:Text id="idhrCellRelation" text="{= ${form>relation} ? (${form>relation}.slice(0, 1).toUpperCase() + ${form>relation}.slice(1).toLowerCase()) : 'Self' }" />
                                             <m:Text id="idhrCellPlace" text="{form>place}" />
                                             <m:Text id="idhrCellFromDate" text="{
                                                 path: 'form>formdate',

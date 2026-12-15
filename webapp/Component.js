@@ -3,11 +3,12 @@
  */
 
 sap.ui.define([
-        "sap/ui/core/UIComponent",
-        "sap/ui/Device",
-        "outstation/medicaloutstation/model/models"
-    ],
-    function (UIComponent, Device, models) {
+    "sap/ui/core/UIComponent",
+    "sap/ui/Device",
+    "sap/ui/model/json/JSONModel",
+    "outstation/medicaloutstation/model/models"
+],
+    function (UIComponent, Device, JSONModel, models) {
         "use strict";
 
         return UIComponent.extend("outstation.medicaloutstation.Component", {
@@ -29,6 +30,14 @@ sap.ui.define([
 
                 // set the device model
                 this.setModel(models.createDeviceModel(), "device");
+
+                // set the user/role model
+                const oUserModel = new JSONModel({
+                    name: "",
+                    OutstationUser: false,
+                    OutstationHR: false
+                });
+                this.setModel(oUserModel, "user");
             }
         });
     }

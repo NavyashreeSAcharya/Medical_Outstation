@@ -53,12 +53,12 @@
                         width="100%"
                         editable="false"
                         selectedKey="{form>/outstationRecord/relation}" >
-                        <core:Item id="relSelf" key="Self" text="Self" />
-                        <core:Item id="relSpouse" key="Spouse" text="Spouse" />
-                        <core:Item id="relSon" key="Son" text="Son" />
-                        <core:Item id="relDaughter" key="Daughter" text="Daughter" />
-                        <core:Item id="relFather" key="Father" text="Father" />
-                        <core:Item id="relMother" key="Mother" text="Mother" />
+                        <core:Item id="relSelf" key="SELF" text="Self" />
+<core:Item id="relSpouse" key="SPOUSE" text="Spouse" />
+<core:Item id="relSon" key="SON" text="Son" />
+<core:Item id="relDaughter" key="DAUGHTER" text="Daughter" />
+<core:Item id="relFather" key="FATHER" text="Father" />
+<core:Item id="relMother" key="MOTHER" text="Mother" />
                     </Select>
 
                     <Label id="lblPlace" text="Place" required="true" />
