@@ -38,53 +38,6 @@ sap.ui.define([
             this._bIsEditMode = false;
             this._sEditPath = null;
             this._aOwnDependants = [];
-            
-            //To get User Role
-            (async function () {
-                const oComponent = this.getOwnerComponent();
-                const oUserModel = oComponent.getModel("user");
-
-                try {
-                    const sAppId = oComponent.getManifestEntry("/sap.app/id").replace(/\./g, "/");
-                    const sUrl = sap.ui.require.toUrl(sAppId + "/user-api/currentUser");
-
-                    const oResponse = await fetch(sUrl, {
-                        credentials: "include"
-                    });
-
-                    if (!oResponse.ok) {
-                        throw new Error("HTTP " + oResponse.status);
-                    }
-
-                    const oData = await oResponse.json();
-                    const aScopes = Array.isArray(oData.scopes) ? oData.scopes : [];
-
-                    const bHasUserScope = aScopes.some(function (sScope) {
-                        return sScope.endsWith(".OutstationUser");
-                    });
-
-                    const bHasHrScope = aScopes.some(function (sScope) {
-                        return sScope.endsWith(".OutstationHR");
-                    });
-
-                    if (oUserModel) {
-                        oUserModel.setData({
-                            name: oData.displayName || oData.name || "",
-                            OutstationUser: bHasUserScope,
-                            OutstationHR: bHasHrScope
-                        });
-                    }
-                } catch (oError) {
-                    console.warn("Could not read XSUAA scopes:", oError && oError.message ? oError.message : oError);
-                    if (oUserModel) {
-                        oUserModel.setData({
-                            name: "",
-                            OutstationUser: false,
-                            OutstationHR: false
-                        });
-                    }
-                }
-            }.bind(this))();
 
             const oFormModel = new JSONModel({
                 empName: "",
