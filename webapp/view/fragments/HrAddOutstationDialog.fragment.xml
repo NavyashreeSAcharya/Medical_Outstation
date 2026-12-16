@@ -30,13 +30,29 @@
                 singleContainerFullSize="false">
 
                 <f:content>
-                    <Label id="lblHrEmpPernr" text="Employee Email" required="true" />
+                    <Label id="lblHrEmpPernr" text="Employee Code" required="true" />
         <Input
-            id="inpHrEmpPernr"
-            value="{form>/outstationRecord/usr_id}"
-            placeholder="Enter Email"
-            change=".onHrPernrChange"
-            liveChange=".onHrPernrLiveChange" />
+    id="inpHrEmpPernr"
+    value="{form>/outstationRecord/pernr}"
+    placeholder="Search Employee Code"
+    showValueHelp="true"
+    showSuggestion="true"
+    startSuggestion="1"
+    filterSuggests="false"
+    suggest=".onHrPernrLiveChange"
+    suggestionItemSelected=".onHrEmpSuggestionSelected"
+    change=".onHrPernrChange"
+    liveChange=".onHrPernrLiveChange"
+    suggestionItems="{
+        path: 'empModel>/ZC_EmployeeValueHelp',
+        length: 20
+    }">
+    <suggestionItems>
+        <core:ListItem id="selectEmpCode"
+            key="{empModel>Emp_Code}"
+            text="{empModel>Emp_Code} - {empModel>Emp_name}" />
+    </suggestionItems>
+</Input>
 
                     <Label id="lblHrChooseDependant" text="Select Dependant" />
                     <ComboBox

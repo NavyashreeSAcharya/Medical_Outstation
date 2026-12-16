@@ -24,6 +24,13 @@
           "localUri": "localService/mainService/metadata.xml",
           "odataVersion": "2.0"
         }
+      },
+      "employeeHelpService": {
+        "uri": "/sap/opu/odata/sap/ZC_EmployeeValueHelp_CDS/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
       }
     },
     "crossNavigation": {
@@ -81,6 +88,13 @@
         "dataSource": "mainService",
         "preload": true,
         "settings": {}
+      },
+     "empModel": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "dataSource": "employeeHelpService",
+        "settings": {
+          "defaultBindingMode": "OneWay"
+        }
       }
     },
     "resources": {

@@ -38,7 +38,6 @@
             <ObjectPageSection
                 id="idempClaimsSection"
                 titleUppercase="false"
-               
                 title="Employee">
                 <subSections>
                     <ObjectPageSubSection
@@ -136,7 +135,7 @@
             <ObjectPageSection
                 id="idhrClaimsSection"
                 titleUppercase="false"
-              
+                visible="{user>/OutstationHR}"
                 title="HR">
                 <subSections>
                     <ObjectPageSubSection

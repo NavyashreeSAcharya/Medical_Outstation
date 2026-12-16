@@ -30,44 +30,7 @@ sap.ui.define([
             // set the device model
             this.setModel(models.createDeviceModel(), "device");
 
-            // set the user/role model
-            const oUserModel = new JSONModel({
-                name: "",
-                OutstationUser: false,
-                OutstationHR: false
-            });
-            this.setModel(oUserModel, "user");
-
-            // load user roles, then initialize routing
-            this._loadUserRoles(oUserModel);
-        },
-
-        _loadUserRoles: async function (oUserModel) {
-            try {
-                const sAppId = this.getManifestEntry("/sap.app/id").replace(/\./g, "/");
-                const sUrl = sap.ui.require.toUrl(sAppId + "/user-api/currentUser");
-                const oResponse = await fetch(sUrl, { credentials: "include" });
-
-                if (!oResponse.ok) {
-                    throw new Error("HTTP " + oResponse.status);
-                }
-
-                const oData = await oResponse.json();
-                const aScopes = Array.isArray(oData.scopes) ? oData.scopes : [];
-
-                oUserModel.setData({
-                    name: oData.displayName || oData.name || "",
-                    OutstationUser: aScopes.some((sScope) => sScope.endsWith(".OutstationUser")),
-                    OutstationHR: aScopes.some((sScope) => sScope.endsWith(".OutstationHR"))
-                });
-            } catch (oError) {
-                console.warn("Could not read XSUAA scopes:", oError && oError.message ? oError.message : oError);
-                oUserModel.setData({
-                    name: "",
-                    OutstationUser: false,
-                    OutstationHR: false
-                });
-            }
-        }
-    });
+        
+    }
+});
 });
