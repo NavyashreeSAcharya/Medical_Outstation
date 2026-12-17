@@ -10,7 +10,7 @@ sap.ui.define([
     "use strict";
 
     const DEFAULT_EMAIL = "SHIVASHANKAR@MRPL.CO.IN";
-    const ROLE_FLAG = "HR"; 
+    const ROLE_FLAG = "HR";
 
     function toDayStartMs(vDate) {
         if (!vDate) {
@@ -37,6 +37,7 @@ sap.ui.define([
     return Controller.extend("outstation.medicaloutstation.controller.Outstation", {
 
         onInit: function () {
+            this._sLoggedInPernr = "";
             this._sCurrentPernr = "";
             this._sSearchQuery = "";
             this._bIsHrDialog = false;
@@ -83,21 +84,25 @@ sap.ui.define([
         },
 
         _getLaunchpadEmail: function () {
-            if (sap.ushell && sap.ushell.Container) {
-                const oUserInfo = sap.ushell.Container.getService("UserInfo");
-                if (oUserInfo && oUserInfo.getEmail()) {
-                    return oUserInfo.getEmail();
-                }
-            }
             return DEFAULT_EMAIL;
         },
+
+        // _getLaunchpadEmail: function () {
+        //     if (sap.ushell && sap.ushell.Container) {
+        //         const oUserInfo = sap.ushell.Container.getService("UserInfo");
+        //         if (oUserInfo && oUserInfo.getEmail()) {
+        //             return oUserInfo.getEmail();
+        //         }
+        //     }
+        //     return DEFAULT_EMAIL;
+        // },
 
         _createEmptyRecord: function (bForHr) {
             const oFormModel = this._getFormModel();
             const sEmail = this._getLaunchpadEmail();
 
             return {
-                pernr: bForHr ? "" : (this._sCurrentPernr || ""),
+                pernr: bForHr ? "" : (this._sLoggedInPernr || this._sCurrentPernr || ""),
                 usr_id: bForHr ? "" : sEmail,
                 empName: bForHr ? "" : ((oFormModel && oFormModel.getProperty("/empName")) || ""),
                 designation: bForHr ? "" : ((oFormModel && oFormModel.getProperty("/designation")) || ""),
@@ -110,76 +115,102 @@ sap.ui.define([
             };
         },
 
-       onHrPernrChange: async function (oEvent) {
-    const oFormModel = this._getFormModel();
-    const oEmpModel =
-    (this.getOwnerComponent && this.getOwnerComponent().getModel("empModel")) ||
-    (this.getView && this.getView().getModel("empModel"));
-    const sEmpCode = String(
-        (oEvent.getParameter("value") !== undefined
-            ? oEvent.getParameter("value")
-            : oEvent.getSource().getValue()) || ""
-    ).trim();
+        onHrPernrChange: async function (oEvent) {
+            const oFormModel = this._getFormModel();
+            const oEmpModel =
+                (this.getOwnerComponent && this.getOwnerComponent().getModel("empModel")) ||
+                (this.getView && this.getView().getModel("empModel"));
+            const sEmpCode = String(
+                (oEvent.getParameter("value") !== undefined
+                    ? oEvent.getParameter("value")
+                    : oEvent.getSource().getValue()) || ""
+            ).trim();
 
-    if (!oFormModel || !sEmpCode) {
-        return;
-    }
+            if (!oFormModel || !sEmpCode) {
+                return;
+            }
 
-    oFormModel.setProperty("/outstationRecord/pernr", sEmpCode);
-    oFormModel.setProperty("/outstationRecord/usr_id", "");
+            oFormModel.setProperty("/outstationRecord/pernr", sEmpCode);
+            oFormModel.setProperty("/outstationRecord/usr_id", "");
 
-    let sEmail = "";
-    if (oEmpModel) {
-        const oEmp = await new Promise(function (resolve) {
-            oEmpModel.read("/ZC_EmployeeValueHelp", {
-                filters: [new Filter("Emp_Code", FilterOperator.EQ, sEmpCode)],
-                success: function (oData) {
-                    resolve((oData && oData.results && oData.results[0]) || null);
-                },
-                error: function () {
-                    resolve(null);
-                }
+            let sEmail = "";
+            if (oEmpModel) {
+                const oEmp = await new Promise(function (resolve) {
+                    oEmpModel.read("/ZC_EmployeeValueHelp", {
+                        filters: [new Filter("Emp_Code", FilterOperator.EQ, sEmpCode)],
+                        success: function (oData) {
+                            resolve((oData && oData.results && oData.results[0]) || null);
+                        },
+                        error: function () {
+                            resolve(null);
+                        }
+                    });
+                });
+
+                sEmail = String((oEmp && oEmp.Emp_email) || "").trim();
+                oFormModel.setProperty("/outstationRecord/usr_id", sEmail);
+                oFormModel.setProperty("/outstationRecord/empName", String((oEmp && oEmp.Emp_name) || ""));
+                oFormModel.setProperty("/outstationRecord/designation", String((oEmp && oEmp.Emp_Desg) || ""));
+            }
+
+            this._loadDependants({ isHr: true, usr_id: sEmail });
+        },
+
+        onHrPernrLiveChange: function (oEvent) {
+            const oInput = oEvent.getSource();
+            const sTerm = String(
+                oEvent.getParameter("value") !== undefined
+                    ? oEvent.getParameter("value")
+                    : oInput.getValue() || ""
+            ).trim();
+            const oBinding = oInput.getBinding("suggestionItems");
+
+            if (!oBinding) {
+                return;
+            }
+
+            if (!sTerm) {
+                oBinding.filter([]);
+                return;
+            }
+
+            const sUpper = sTerm.toUpperCase();
+            const oFilter = new Filter({
+                and: false,
+                filters: [
+                    new Filter("Emp_Code", FilterOperator.Contains, sTerm),
+                    new Filter("Emp_name", FilterOperator.Contains, sUpper),
+                    new Filter("Emp_email", FilterOperator.Contains, sUpper)
+                ]
             });
-        });
 
-        sEmail = String((oEmp && oEmp.Emp_email) || "").trim();
-        oFormModel.setProperty("/outstationRecord/usr_id", sEmail);
-        oFormModel.setProperty("/outstationRecord/empName", String((oEmp && oEmp.Emp_name) || ""));
-        oFormModel.setProperty("/outstationRecord/designation", String((oEmp && oEmp.Emp_Desg) || ""));
-    }
+            oBinding.filter([oFilter]);
+        },
 
-    this._loadDependants({ isHr: true, usr_id: sEmail });
-},
-onHrPernrLiveChange: function (oEvent) {
-    const oInput = oEvent.getSource();
-    const sTerm = String(
-        oEvent.getParameter("value") !== undefined
-            ? oEvent.getParameter("value")
-            : oInput.getValue() || ""
-    ).trim();
-    const oBinding = oInput.getBinding("suggestionItems");
+        onHrEmpSuggestionSelected: function (oEvent) {
+            const oItem = oEvent.getParameter("selectedItem");
+            const oFormModel = this._getFormModel();
 
-    if (!oBinding) {
-        return;
-    }
+            if (!oItem || !oFormModel) {
+                return;
+            }
 
-    if (!sTerm) {
-        oBinding.filter([]);
-        return;
-    }
+            const oContext = oItem.getBindingContext("empModel");
+            const oEmp = oContext && oContext.getObject();
+            const sEmpCode = String((oEmp && oEmp.Emp_Code) || oItem.getKey() || "").trim();
+            const sEmail = String((oEmp && oEmp.Emp_email) || "").trim();
 
-    const sUpper = sTerm.toUpperCase();
-    const oFilter = new Filter({
-        and: false,
-        filters: [
-            new Filter("Emp_Code", FilterOperator.Contains, sTerm),
-            new Filter("Emp_name", FilterOperator.Contains, sUpper),
-            new Filter("Emp_email", FilterOperator.Contains, sUpper)
-        ]
-    });
+            if (!sEmpCode) {
+                return;
+            }
 
-    oBinding.filter([oFilter]);
-},
+            oFormModel.setProperty("/outstationRecord/pernr", sEmpCode);
+            oFormModel.setProperty("/outstationRecord/usr_id", sEmail);
+            oFormModel.setProperty("/outstationRecord/empName", String((oEmp && oEmp.Emp_name) || "").trim());
+            oFormModel.setProperty("/outstationRecord/designation", String((oEmp && oEmp.Emp_Desg) || "").trim());
+
+            this._loadDependants({ isHr: true, usr_id: sEmail });
+        },
 
         onSearchOutstation: function (oEvent) {
             const oSource = oEvent && oEvent.getSource && oEvent.getSource();
@@ -207,15 +238,16 @@ onHrPernrLiveChange: function (oEvent) {
                 filters: aFields.map(function (sField) {
                     return new Filter({
                         path: sField,
-                        test: function (vValue) {
-                            return String(vValue || "").toLowerCase().includes(sSearchText);
-                        }
+                        operator: FilterOperator.Contains,
+                        value1: sSearchText,
+                        caseSensitive: false
                     });
                 })
             });
         },
+
         _buildOwnerFilter: function () {
-            const sTargetPernr = String(this._sCurrentPernr || "").trim();
+            const sTargetPernr = String(this._sLoggedInPernr || "").trim();
             const sTargetEmail = String(this._getLaunchpadEmail() || DEFAULT_EMAIL).trim().toLowerCase();
 
             if (sTargetPernr) {
@@ -337,6 +369,7 @@ onHrPernrLiveChange: function (oEvent) {
                 oFormModel.setProperty("/outstationRecord/designation", String(oEmp.DESIGNATION || ""));
                 oFormModel.setProperty("/outstationRecord/usr_id", sResolvedEmail);
             } else {
+                this._sLoggedInPernr = sResolvedPernr;
                 this._sCurrentPernr = sResolvedPernr;
                 oFormModel.setProperty("/empName", String(oEmp.ENAME || ""));
                 oFormModel.setProperty("/designation", String(oEmp.DESIGNATION || ""));
@@ -539,7 +572,7 @@ onHrPernrLiveChange: function (oEvent) {
                 pernr: String(
                     this._bIsHrDialog
                         ? (oRecord.pernr || (!bHrInputIsEmail ? sRawHrValue : ""))
-                        : (oRecord.pernr || this._sCurrentPernr || "")
+                        : (oRecord.pernr || this._sLoggedInPernr || this._sCurrentPernr || "")
                 ).trim(),
                 usr_id: String(
                     this._bIsHrDialog
@@ -572,8 +605,7 @@ onHrPernrLiveChange: function (oEvent) {
                 MessageToast.show("Out of station record updated.");
             } else {
                 const aRecords = oFormModel.getProperty("/outstationRecords") || [];
-                aRecords.push(oPayload);
-                oFormModel.setProperty("/outstationRecords", aRecords);
+                oFormModel.setProperty("/outstationRecords", aRecords.concat([oPayload]));
                 MessageToast.show("Out of station record saved.");
             }
 

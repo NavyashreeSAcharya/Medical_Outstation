@@ -65,7 +65,7 @@
                     <Input
                         id="inpPlace"
                         value="{form>/outstationRecord/place}"
-                        placeholder="Enter city or hospital location" />
+                        placeholder="Enter Place" />
 
                     <Label id="lblFromDate" text="From Date" required="true" />
                     <DatePicker
@@ -88,7 +88,7 @@
                         id="txtPurposeOfVisit"
                         value="{form>/outstationRecord/purposeToVisit}"
                         rows="3"
-                        placeholder="Briefly describe the medical purpose" />
+                        placeholder="Briefly describe the visit purpose" />
                 </f:content>
             </f:SimpleForm>
         </content>

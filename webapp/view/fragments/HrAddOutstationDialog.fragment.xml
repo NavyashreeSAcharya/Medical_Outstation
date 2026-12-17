@@ -35,7 +35,6 @@
     id="inpHrEmpPernr"
     value="{form>/outstationRecord/pernr}"
     placeholder="Search Employee Code"
-    showValueHelp="true"
     showSuggestion="true"
     startSuggestion="1"
     filterSuggests="false"
@@ -89,7 +88,7 @@
                     <Input
                         id="inpHrPlace"
                         value="{form>/outstationRecord/place}"
-                        placeholder="Enter city or hospital location" />
+                        placeholder="Enter Place" />
 
                     <Label id="lblHrFromDate" text="From Date" required="true" />
                     <DatePicker
@@ -112,7 +111,7 @@
                         id="txtHrPurposeOfVisit"
                         value="{form>/outstationRecord/purposeToVisit}"
                         rows="3"
-                        placeholder="Briefly describe the medical purpose" />
+                        placeholder="Briefly describe the visit purpose" />
                 </f:content>
             </f:SimpleForm>
         </content>
