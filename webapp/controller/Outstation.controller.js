@@ -614,25 +614,27 @@ sap.ui.define([
         },
 
         onCancelOutstation: function () {
-            const oFormModel = this._getFormModel();
-            if (oFormModel) {
-                oFormModel.setProperty("/outstationRecord", this._createEmptyRecord(false));
-                oFormModel.setProperty("/dependants", this._aOwnDependants || []);
-            }
+    const bWasHrDialog = this._bIsHrDialog;
+    const oFormModel = this._getFormModel();
 
-            this._bIsEditMode = false;
-            this._sEditPath = null;
-            this._bIsHrDialog = false;
+    this._bIsEditMode = false;
+    this._sEditPath = null;
+    this._bIsHrDialog = false;
 
-            [this._pOutstationDialog, this._pHrOutstationDialog].forEach(function (pDialog) {
-                if (pDialog) {
-                    pDialog.then(function (oDialog) {
-                        if (oDialog && oDialog.isOpen()) {
-                            oDialog.close();
-                        }
-                    });
+    [this._pOutstationDialog, this._pHrOutstationDialog].forEach(function (pDialog) {
+        if (pDialog) {
+            pDialog.then(function (oDialog) {
+                if (oDialog && oDialog.isOpen()) {
+                    oDialog.close();
                 }
             });
         }
+    });
+
+    if (oFormModel) {
+        oFormModel.setProperty("/outstationRecord", this._createEmptyRecord(bWasHrDialog));
+        oFormModel.setProperty("/dependants", this._aOwnDependants || []);
+    }
+}
     });
 });
