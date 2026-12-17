@@ -85,7 +85,7 @@ resources:
         - binding-secret
         - x509
       tenant-mode: dedicated
-      xsappname: outstationmedicaloutstation-${org}-${space}
+      xsappname: outstationmedicaloutstation-${space}
     path: ./xs-security.json
     service: xsuaa
     service-name: outstationmedicaloutstation-xsuaa-service
