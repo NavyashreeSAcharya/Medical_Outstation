@@ -1,0 +1,36 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <TableSelectDialog
+        id="dlgHrEmployeeValueHelp"
+        title="Select Employee"
+        contentWidth="45rem"
+        contentHeight="25rem"
+        noDataText="No matching employees found."
+        items="{form>/hrEmployeePool}"
+        search=".onValueHelpSearch"
+        liveChange=".onValueHelpSearch"
+        confirm=".onValueHelpConfirm"
+        cancel=".onValueHelpCancel">
+        <columns>
+            <Column id="colVHEmpCode" width="10rem">
+                <Text id="txtColVHEmpCode" text="Employee Code" />
+            </Column>
+            <Column id="colVHEmpName">
+                <Text id="txtColVHEmpName" text="Employee Name" />
+            </Column>
+            <Column id="colVHDesignation">
+                <Text id="txtColVHDesignation" text="Designation" />
+            </Column>
+        </columns>
+        <items>
+            <ColumnListItem id="hrEmployeeList" type="Active">
+                <cells>
+                    <ObjectIdentifier id="oiVHEmpCode" title="{form>pernr}" />
+                    <Text id="txtVHEmpName" text="{form>ename}" />
+                    <Text id="txtVHDesignation" text="{form>designation}" />
+                </cells>
+            </ColumnListItem>
+        </items>
+    </TableSelectDialog>
+</core:FragmentDefinition>

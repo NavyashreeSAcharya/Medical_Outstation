@@ -1,252 +1,422 @@
-<mvc:View controllerName="outstation.medicaloutstation.controller.Outstation"
+<mvc:View
+    controllerName="outstation.medicaloutstation.controller.Outstation"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.uxap"
     xmlns:m="sap.m"
-    xmlns:core="sap.ui.core">
+    xmlns:core="sap.ui.core"
+    displayBlock="true"
+>
     <ObjectPageLayout
         id="idclaimsObjectPage"
         useIconTabBar="true"
         upperCaseAnchorBar="false"
-        showTitleInHeaderContent="true">
-
-        <!-- Page Header Title -->
-        <headerTitle>
-            <ObjectPageDynamicHeaderTitle id="idclaimsHeaderTitle">
-                <heading>
-                    <m:HBox id="idclaimsHeadingBox" alignItems="Center">
-                        <m:Image
-                            id="idclaimsHeadingIcon"
-                            src="./images/MrplLogo.png"
-                            width="4rem"
-                            height="4rem"
-                            alt="Mrpl icon"
-                            class="sapUiSmallMarginEnd" />
-                        <m:Title
-                            id="idclaimsPageTitle"
-                            text="Out of Station"
-                            level="H1"
-                            titleStyle="H1" />
-                    </m:HBox>
-                </heading>
-            </ObjectPageDynamicHeaderTitle>
-        </headerTitle>
-
-        <!-- Anchor Tab Bar Sections (useIconTabBar="true" shows ONLY one section at a time) -->
+    >
         <sections>
-
-            <!-- Tab 1: Employee Claims -->
+            <!-- Tab 1: Employee Records -->
             <ObjectPageSection
                 id="idempClaimsSection"
                 titleUppercase="false"
-                title="Employee">
+                title="My Records"
+            >
                 <subSections>
                     <ObjectPageSubSection
                         id="idempClaimsSubSection"
-                        title="My Records">
+                        showTitle="false"
+                    >
                         <blocks>
-                            <m:Table
-                                id="idoutstationClaimsTable"
-                                inset="false"
-                                growing="true"
-                                growingThreshold="25"
-                                noDataText="No out of station Records found."
-                                items="{form>/outstationRecords}">
-                                <m:headerToolbar>
-                                    <m:OverflowToolbar id="idempClaimsToolbar">
-                                        <m:content>
-                                            <m:Title id="idempTableTitle" text="My Out of Station Records" level="H2" />
-                                            <m:ToolbarSpacer id="idempToolbarSpacer" />
+                            <m:VBox
+                                id="vboxEmployeeOutstation"
+                                width="100%"
+                            >
+                                <m:ObjectHeader
+                                    id="ohEmployeeInfo"
+                                    title="{form>/empName}"
+                                    class="sapUiSmallMarginBottom"
+                                >
+                                    <m:attributes>
+                                        <m:ObjectAttribute
+                                            id="attrEmpCode"
+                                            title="Employee Code"
+                                            text="{form>/empCode}"
+                                        />
+                                        <m:ObjectAttribute
+                                            id="attrEmpDesignation"
+                                            title="Designation"
+                                            text="{form>/designation}"
+                                        />
+                                    </m:attributes>
+                                </m:ObjectHeader>
+                                <m:Table
+                                    id="idoutstationClaimsTable"
+                                    width="100%"
+                                    inset="false"
+                                    growing="true"
+                                    growingThreshold="25"
+                                    noDataText="No out of station records found."
+                                    items="{form>/outstationRecords}"
+                                >
+                                    <m:headerToolbar>
+                                        <m:OverflowToolbar
+                                            id="idempClaimsToolbar"
+                                        >
+                                            <m:content>
+                                                <m:Title
+                                                    id="idempTableTitle"
+                                                    text="My Out of Station Records"
+                                                    level="H2"
+                                                />
+                                                <m:ToolbarSpacer
+                                                    id="idempToolbarSpacer"
+                                                />
+                                                <m:SearchField
+                                                    id="idSearchOutstation"
+                                                    width="16rem"
+                                                    placeholder="Search dependant, place, relation..."
+                                                    search=".onSearchOutstation"
+                                                    liveChange=".onSearchOutstation"
+                                                />
+                                                <m:Button
+                                                    id="idbtnAddOutstation"
+                                                    text="Add Out of Station Record"
+                                                    type="Emphasized"
+                                                    icon="sap-icon://add"
+                                                    press=".OnAddOutStation"
+                                                />
+                                            </m:content>
+                                        </m:OverflowToolbar>
+                                    </m:headerToolbar>
 
-                                            <m:SearchField
-                                                id="idSearchOutstation"
-                                                width="16rem"
-                                                placeholder="Search dependant, place, relation..."
-                                                search=".onSearchOutstation"
-                                                liveChange=".onSearchOutstation" />
+                                    <m:columns>
+                                        <m:Column
+                                            id="idempColDependantName"
+                                            width="18%"
+                                        >
+                                            <m:Text
+                                                id="idempHdrDependantName"
+                                                text="Dependant's Name"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idempColRelation"
+                                            width="11%"
+                                            minScreenWidth="Tablet"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idempHdrRelation"
+                                                text="Relation"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idempColPlace"
+                                            width="15%"
+                                        >
+                                            <m:Text
+                                                id="idempHdrPlace"
+                                                text="Place"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idempColFromDate"
+                                            width="11%"
+                                            minScreenWidth="Tablet"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idempHdrFromDate"
+                                                text="From Date"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idempColToDate"
+                                            width="11%"
+                                            minScreenWidth="Tablet"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idempHdrToDate"
+                                                text="To Date"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idempColPurposeOfVisit"
+                                            width="32%"
+                                            minScreenWidth="Desktop"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idempHdrPurposeOfVisit"
+                                                text="Purpose of Visit"
+                                            />
+                                        </m:Column>
+                                    </m:columns>
 
-                                            <m:Button
-                                                id="idbtnAddOutstation"
-                                                text="Add Out of Station Record"
-                                                type="Emphasized"
-                                                icon="sap-icon://add"
-                                                press=".OnAddOutStation" />
-                                        </m:content>
-                                    </m:OverflowToolbar>
-                                </m:headerToolbar>
-
-                                <m:columns>
-                                    <m:Column id="idempColDependantName">
-                                        <m:Text id="idempHdrDependantName" text="Dependant's Name" />
-                                    </m:Column>
-                                    <m:Column id="ididempColRelation" minScreenWidth="Tablet" demandPopin="true">
-                                        <m:Text id="idempHdrRelation" text="Relation" />
-                                    </m:Column>
-                                    <m:Column id="idempColPlace">
-                                        <m:Text id="idempHdrPlace" text="Place" />
-                                    </m:Column>
-                                    <m:Column id="idempColFromDate" minScreenWidth="Tablet" demandPopin="true" hAlign="Center">
-                                        <m:Text id="idempHdrFromDate" text="From Date" />
-                                    </m:Column>
-                                    <m:Column id="idempColToDate" minScreenWidth="Tablet" demandPopin="true" hAlign="Center">
-                                        <m:Text id="idempHdrToDate" text="To Date" />
-                                    </m:Column>
-                                    <m:Column id="idempColPurposeOfVisit" minScreenWidth="Desktop" demandPopin="true">
-                                        <m:Text id="idempHdrPurposeOfVisit" text="Purpose of Visit" />
-                                    </m:Column>
-                                </m:columns>
-
-                                <m:items>
-                                    <m:ColumnListItem id="idempClaimRow" vAlign="Middle">
-                                        <m:cells>
-                                            <m:Text id="idempCellDependantName" text="{form>dependantName}" />
-                                            <m:Text id="idempCellRelation" text="{= ${form>relation} ? (${form>relation}.slice(0, 1).toUpperCase() + ${form>relation}.slice(1).toLowerCase()) : 'Self' }" />
-                                            <m:Text id="idempCellPlace" text="{form>place}" />
-                                            <m:Text id="idempCellFromDate" text="{
-                                                path: 'form>formdate',
-                                                type: 'sap.ui.model.type.Date',
-                                                formatOptions: {
-                                                    source: {
-                                                        pattern: 'yyyy-MM-dd'
-                                                    },
-                                                    pattern: 'dd-MM-yyyy'
-                                                }
-                                            }" />
-                                            <m:Text id="idempCellToDate" text="{
-                                                path: 'form>todate',
-                                                type: 'sap.ui.model.type.Date',
-                                                formatOptions: {
-                                                    source: {
-                                                        pattern: 'yyyy-MM-dd'
-                                                    },
-                                                    pattern: 'dd-MM-yyyy'
-                                                }
-                                            }" />
-                                            <m:Text id="idempCellPurposeOfVisit" text="{form>purposeToVisit}" maxLines="2" />
-                                        </m:cells>
-                                    </m:ColumnListItem>
-                                </m:items>
-                            </m:Table>
+                                    <m:items>
+                                        <m:ColumnListItem
+                                            id="idempClaimRow"
+                                            vAlign="Middle"
+                                        >
+                                            <m:cells>
+                                                <m:Text
+                                                    id="idempCellDependantName"
+                                                    text="{form>dependantName}"
+                                                />
+                                                <m:Text
+                                                    id="idempCellRelation"
+                                                    text="{= ${form>relation} ? (${form>relation}.slice(0, 1).toUpperCase() + ${form>relation}.slice(1).toLowerCase()) : 'Self' }"
+                                                />
+                                                <m:Text
+                                                    id="idempCellPlace"
+                                                    text="{form>place}"
+                                                />
+                                                <m:Text
+                                                    id="idempCellFromDate"
+                                                    text="{
+                    path: 'form>formdate',
+                    type: 'sap.ui.model.type.Date',
+                    formatOptions: { source: { pattern: 'yyyy-MM-dd' }, pattern: 'dd-MM-yyyy' }
+                }"
+                                                />
+                                                <m:Text
+                                                    id="idempCellToDate"
+                                                    text="{
+                    path: 'form>todate',
+                    type: 'sap.ui.model.type.Date',
+                    formatOptions: { source: { pattern: 'yyyy-MM-dd' }, pattern: 'dd-MM-yyyy' }
+                }"
+                                                />
+                                                <m:Text
+                                                    id="idempCellPurposeOfVisit"
+                                                    text="{form>purposeToVisit}"
+                                                    maxLines="2"
+                                                />
+                                            </m:cells>
+                                        </m:ColumnListItem>
+                                    </m:items>
+                                </m:Table>
+                            </m:VBox>
                         </blocks>
                     </ObjectPageSubSection>
                 </subSections>
             </ObjectPageSection>
 
-            <!-- Tab 2: HR Claims (Hidden while on Tab 1 because useIconTabBar="true") -->
+            <!-- Tab 2: HR Records -->
             <ObjectPageSection
                 id="idhrClaimsSection"
                 titleUppercase="false"
                 visible="{user>/OutstationHR}"
-                title="HR">
+                title="All Employee Records (HR)"
+            >
                 <subSections>
                     <ObjectPageSubSection
                         id="idhrClaimsSubSection"
-                        title="All Employee Records">
+                        showTitle="false"
+                    >
                         <blocks>
-                            <m:Table
-                                id="idhrOutstationClaimsTable"
-                                inset="false"
-                                growing="true"
-                                growingThreshold="25"
-                                noDataText="No out of station Records found."
-                                items="{form>/outstationRecords}">
-                                <m:headerToolbar>
-                                    <m:OverflowToolbar id="idhrClaimsToolbar">
-                                        <m:content>
-                                            <m:Title id="idhrTableTitle" text="All Employees Out of Station Records" level="H2" />
-                                            <m:ToolbarSpacer id="idhrToolbarSpacer" />
+                            <m:VBox
+                                id="vbHRSection"
+                                width="100%"
+                            >
+                                <m:Toolbar
+                                    id="tbHRSearch"
+                                    design="Transparent"
+                                    style="Clear"
+                                    class="sapUiMediumMarginTop sapUiMediumMarginBottom"
+                                >
+                                    <m:Label
+                                        id="lblHREmpSearch"
+                                        text="Search Employee:"
+                                        labelFor="hrEmployeeValueHelpInput"
+                                    />
+                                    <m:Input
+                                        id="hrEmployeeValueHelpInput"
+                                        width="22rem"
+                                        value="{form>/hrSearchText}"
+                                        placeholder="Select employee"
+                                        showValueHelp="true"
+                                        valueHelpOnly="true"
+                                        showClearIcon="true"
+                                        valueHelpRequest=".onEmployeeValueHelp"
+                                        change=".onHrSearchChange"
+                                        liveChange=".onClearHrSearch"
+                                    />
+                                </m:Toolbar>
 
-                                            <m:SearchField
-                                                id="idHRSearchOutstation"
-                                                width="16rem"
-                                                placeholder="Search dependant, place, relation..."
-                                                search=".onSearchOutstation"
-                                                liveChange=".onSearchOutstation" />
+                                <m:ObjectHeader
+                                    id="ohEmployeeHRInfo"
+                                    title="{form>/hrSelectedEmployee/ename}"
+                                    visible="{= !!${form>/hrSelectedEmployee/pernr}}"
+                                >
+                                    <m:attributes>
+                                        <m:ObjectAttribute
+                                            id="attrHREmpCode"
+                                            title="Employee Code"
+                                            text="{form>/hrSelectedEmployee/pernr}"
+                                        />
+                                        <m:ObjectAttribute
+                                            id="attrHREmpDesignation"
+                                            title="Designation"
+                                            text="{form>/hrSelectedEmployee/designation}"
+                                        />
+                                    </m:attributes>
+                                </m:ObjectHeader>
+                                <m:Table
+                                    id="idhrOutstationClaimsTable"
+                                    width="100%"
+                                    inset="false"
+                                    growing="true"
+                                    growingThreshold="25"
+                                    noDataText="{= ${form>/hrSelectedEmployee/pernr} ? 'No outstation records found for the selected employee.' : 'Select an employee above to view out of station records.' }"
+                                    items="{form>/outstationRecords}"
+                                >
+                                    <m:headerToolbar>
+                                        <m:OverflowToolbar
+                                            id="idhrClaimsToolbar"
+                                        >
+                                            <m:content>
+                                                <m:Title
+                                                    id="idhrTableTitle"
+                                                    text="All Employees Out of Station Records"
+                                                    level="H2"
+                                                />
+                                                <m:ToolbarSpacer
+                                                    id="idhrToolbarSpacer"
+                                                />
+                                                <m:SearchField
+                                                    id="idHRSearchOutstation"
+                                                    width="16rem"
+                                                    placeholder="Search dependant, place, relation..."
+                                                    search=".onSearchOutstation"
+                                                    liveChange=".onSearchOutstation"
+                                                />
+                                                <m:Button
+                                                    id="idbtnHrAddOutstation"
+                                                    text="Add Out of Station Record"
+                                                    type="Emphasized"
+                                                    icon="sap-icon://add"
+                                                    press=".onHrAddOutstation"
+                                                />
+                                            </m:content>
+                                        </m:OverflowToolbar>
+                                    </m:headerToolbar>
 
-                                            <m:Button
-                                                id="idbtnHrAddOutstation"
-                                                text="Add Out of Station Record"
-                                                type="Emphasized"
-                                                icon="sap-icon://add"
-                                                press=".onHrAddOutstation" />
-                                           
-                                        </m:content>
-                                    </m:OverflowToolbar>
-                                </m:headerToolbar>
+                                    <m:columns>
+                                        <m:Column
+                                            id="idhrColDependantName"
+                                            width="20%"
+                                        >
+                                            <m:Text
+                                                id="idhrHdrDependantName"
+                                                text="Dependant's Name"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idhrColRelation"
+                                            width="11%"
+                                            minScreenWidth="Tablet"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idhrHdrRelation"
+                                                text="Relation"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idhrColPlace"
+                                            width="15%"
+                                        >
+                                            <m:Text
+                                                id="idhrHdrPlace"
+                                                text="Place"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idhrColFromDate"
+                                            width="10%"
+                                            minScreenWidth="Tablet"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idhrHdrFromDate"
+                                                text="From Date"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idhrColToDate"
+                                            width="10%"
+                                            minScreenWidth="Tablet"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idhrHdrToDate"
+                                                text="To Date"
+                                            />
+                                        </m:Column>
+                                        <m:Column
+                                            id="idhrColPurposeOfVisit"
+                                            width="32%"
+                                            minScreenWidth="Desktop"
+                                            demandPopin="true"
+                                        >
+                                            <m:Text
+                                                id="idhrHdrPurposeOfVisit"
+                                                text="Purpose of Visit"
+                                            />
+                                        </m:Column>
+                                    </m:columns>
 
-                                <m:columns>
-                                    <m:Column id="idhrColPernr">
-                                        <m:Text id="idhrHdrPernr" text="Employee Code" />
-                                    </m:Column>
-                                    <m:Column id="idhrColEmpName">
-                                        <m:Text id="idhrHdrEmpName" text="Employee Name" />
-                                    </m:Column>
-                                    <m:Column id="idhrColEmpDesg">
-                                        <m:Text id="idhrHdrEmpDesg" text="Employee Designation" />
-                                    </m:Column>
-                                    <m:Column id="idhrColDependantName">
-                                        <m:Text id="idhrHdrDependantName" text="Dependant's Name" />
-                                    </m:Column>
-                                    <m:Column id="idhrColRelation" minScreenWidth="Tablet" demandPopin="true">
-                                        <m:Text id="idhrHdrRelation" text="Relation" />
-                                    </m:Column>
-                                    <m:Column id="idhrColPlace">
-                                        <m:Text id="idhrHdrPlace" text="Place" />
-                                    </m:Column>
-                                    <m:Column id="idhrColFromDate" minScreenWidth="Tablet" demandPopin="true" hAlign="Center">
-                                        <m:Text id="idhrHdrFromDate" text="From Date" />
-                                    </m:Column>
-                                    <m:Column id="idhrColToDate" minScreenWidth="Tablet" demandPopin="true" hAlign="Center">
-                                        <m:Text id="idhrHdrToDate" text="To Date" />
-                                    </m:Column>
-                                    <m:Column id="idhrColPurposeOfVisit" minScreenWidth="Desktop" demandPopin="true">
-                                        <m:Text id="idhrHdrPurposeOfVisit" text="Purpose of Visit" />
-                                    </m:Column>
-                                </m:columns>
-
-                                <m:items>
-                                    <m:ColumnListItem
-                                        id="idhrClaimRow"
-                                        type="Active"
-                                        vAlign="Middle"
-                                        press=".onHrRowPress">
-                                        <m:cells>
-                                             <m:Text id="idhrCellPernr" text="{form>pernr}" />
-                                             <m:Text id="idhrCellEmpName" text="{form>empName}" />
-                                             <m:Text id="idhrCellEmpDesg" text="{form>designation}" />
-                                            <m:Text id="idhrCellDependantName" text="{form>dependantName}" />
-                                            <m:Text id="idhrCellRelation" text="{= ${form>relation} ? (${form>relation}.slice(0, 1).toUpperCase() + ${form>relation}.slice(1).toLowerCase()) : 'Self' }" />
-                                            <m:Text id="idhrCellPlace" text="{form>place}" />
-                                            <m:Text id="idhrCellFromDate" text="{
-                                                path: 'form>formdate',
-                                                type: 'sap.ui.model.type.Date',
-                                                formatOptions: {
-                                                    source: {
-                                                        pattern: 'yyyy-MM-dd'
-                                                    },
-                                                    pattern: 'dd-MM-yyyy'
-                                                }
-                                            }" />
-                                            <m:Text id="idhrCellToDate" text="{
-                                                path: 'form>todate',
-                                                type: 'sap.ui.model.type.Date',
-                                                formatOptions: {
-                                                    source: {
-                                                        pattern: 'yyyy-MM-dd'
-                                                    },
-                                                    pattern: 'dd-MM-yyyy'
-                                                }
-                                            }" />
-                                            <m:Text id="idhrCellPurposeOfVisit" text="{form>purposeToVisit}" maxLines="2" />
-                                        </m:cells>
-                                    </m:ColumnListItem>
-                                </m:items>
-                            </m:Table>
+                                    <m:items>
+                                        <m:ColumnListItem
+                                            id="idhrClaimRow"
+                                            type="Active"
+                                            vAlign="Middle"
+                                            press=".onHrRowPress"
+                                        >
+                                            <m:cells>
+                                                <m:Text
+                                                    id="idhrCellDependantName"
+                                                    text="{form>dependantName}"
+                                                    maxLines="1"
+                                                />
+                                                <m:Text
+                                                    id="idhrCellRelation"
+                                                    text="{= ${form>relation} ? (${form>relation}.slice(0, 1).toUpperCase() + ${form>relation}.slice(1).toLowerCase()) : 'Self' }"
+                                                />
+                                                <m:Text
+                                                    id="idhrCellPlace"
+                                                    text="{form>place}"
+                                                    maxLines="1"
+                                                />
+                                                <m:Text
+                                                    id="idhrCellFromDate"
+                                                    text="{
+                    path: 'form>formdate',
+                    type: 'sap.ui.model.type.Date',
+                    formatOptions: { source: { pattern: 'yyyy-MM-dd' }, pattern: 'dd-MM-yyyy' }
+                }"
+                                                />
+                                                <m:Text
+                                                    id="idhrCellToDate"
+                                                    text="{
+                    path: 'form>todate',
+                    type: 'sap.ui.model.type.Date',
+                    formatOptions: { source: { pattern: 'yyyy-MM-dd' }, pattern: 'dd-MM-yyyy' }
+                }"
+                                                />
+                                                <m:Text
+                                                    id="idhrCellPurposeOfVisit"
+                                                    text="{form>purposeToVisit}"
+                                                    maxLines="2"
+                                                />
+                                            </m:cells>
+                                        </m:ColumnListItem>
+                                    </m:items>
+                                </m:Table>
+                            </m:VBox>
                         </blocks>
                     </ObjectPageSubSection>
                 </subSections>
             </ObjectPageSection>
-
         </sections>
-
     </ObjectPageLayout>
 </mvc:View>
