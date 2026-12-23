@@ -12,12 +12,6 @@ sap.ui.define([
     var DEFAULT_EMAIL = "shivashankar@mrpl.co.in";
     var ROLE_FLAG = "HR";
 
-    function trimStr(vVal) {
-
-        return String(vVal || "").trim();
-
-    }
-
     function createEmptyHREmployee() {
 
         return {
@@ -79,7 +73,7 @@ sap.ui.define([
 
             _applyRoleFlags: function (oUserModel) {
 
-                var bIsHr = trimStr(ROLE_FLAG).toUpperCase() === "HR";
+                var bIsHr = String(ROLE_FLAG || "").trim().toUpperCase() === "HR";
 
                 oUserModel.setData({
                     name: "",
@@ -129,10 +123,10 @@ sap.ui.define([
                 var oHr = (oForm && oForm.getProperty("/hrSelectedEmployee")) || createEmptyHREmployee();
 
                 return {
-                    pernr: bForHr ? trimStr(oHr.pernr) : this._sLoggedInPernr,
-                    usr_id: bForHr ? trimStr(oHr.email).toUpperCase() : DEFAULT_EMAIL,
-                    empName: bForHr ? trimStr(oHr.ename) : trimStr(oForm && oForm.getProperty("/empName")),
-                    designation: bForHr ? trimStr(oHr.designation) : trimStr(oForm && oForm.getProperty("/designation")),
+                    pernr: bForHr ? String(oHr.pernr || "").trim() : this._sLoggedInPernr,
+                    usr_id: bForHr ? String(oHr.email || "").trim().toUpperCase() : DEFAULT_EMAIL,
+                    empName: bForHr ? oHr.ename : (oForm && oForm.getProperty("/empName")),
+                    designation: bForHr ? oHr.designation : (oForm && oForm.getProperty("/designation")),
                     dependantName: "",
                     relation: "SELF",
                     formdate: "",
@@ -162,7 +156,7 @@ sap.ui.define([
             onHrSearchChange: function () {
 
                 var oForm = this._form();
-                var sSearch = trimStr(oForm && oForm.getProperty("/hrSearchText"));
+                var sSearch = String((oForm && oForm.getProperty("/hrSearchText")) || "").trim();
 
                 if (!sSearch) {
                     this._resetHRSelection();
@@ -172,7 +166,7 @@ sap.ui.define([
 
             onClearHrSearch: function (oEvent) {
 
-                if (oEvent && oEvent.getId() === "liveChange" && trimStr(oEvent.getParameter("value"))) {
+                if (oEvent && oEvent.getId() === "liveChange" && String(oEvent.getParameter("value") || "").trim()) {
                     return;
                 }
 
@@ -251,10 +245,10 @@ sap.ui.define([
                         var aList = aResults.map(function (oEmp) {
 
                             return {
-                                pernr: trimStr(oEmp.Emp_Code),
-                                ename: trimStr(oEmp.Emp_name),
-                                designation: trimStr(oEmp.Emp_Desg),
-                                email: trimStr(oEmp.Emp_email).toLowerCase()
+                                pernr: String(oEmp.Emp_Code || "").trim(),
+                                ename: oEmp.Emp_name,
+                                designation: oEmp.Emp_Desg,
+                                email: String(oEmp.Emp_email || "").trim().toLowerCase()
                             };
 
                         });
@@ -279,7 +273,7 @@ sap.ui.define([
 
             onValueHelpSearch: function (oEvent) {
 
-                var sVal = trimStr(oEvent.getParameter("value"));
+                var sVal = String(oEvent.getParameter("value") || "").trim();
                 var oBinding = oEvent.getSource().getBinding("items");
 
                 if (!oBinding) {
@@ -317,10 +311,10 @@ sap.ui.define([
                 var oEmp = oCtx.getObject();
 
                 var oSelected = {
-                    pernr: trimStr(oEmp.pernr),
-                    ename: trimStr(oEmp.ename),
-                    designation: trimStr(oEmp.designation),
-                    email: trimStr(oEmp.email).toLowerCase()
+                    pernr: String(oEmp.pernr || "").trim(),
+                    ename: oEmp.ename,
+                    designation: oEmp.designation,
+                    email: String(oEmp.email || "").trim().toLowerCase()
                 };
 
                 oForm.setProperty("/hrSelectedEmployee", oSelected);
@@ -368,7 +362,7 @@ sap.ui.define([
                     vQuery = oSource.getValue();
                 }
 
-                this._sSearchQuery = trimStr(vQuery || "").toLowerCase();
+                this._sSearchQuery = String(vQuery || "").trim().toLowerCase();
 
                 this._applyTableFilters();
 
@@ -419,14 +413,14 @@ sap.ui.define([
                     });
                 }
 
-                var sLoggedPernr = trimStr(this._sLoggedInPernr);
-                var sTargetEmail = trimStr(this._getLaunchpadEmail()).toLowerCase();
+                var sLoggedPernr = String(this._sLoggedInPernr || "").trim();
+                var sTargetEmail = String(this._getLaunchpadEmail() || "").trim().toLowerCase();
 
                 var oOwnerFilter = new Filter({
                     path: "pernr",
                     test: function (vPernr) {
 
-                        var sRowPernr = trimStr(vPernr);
+                        var sRowPernr = String(vPernr || "").trim();
 
                         return sLoggedPernr ? sRowPernr === sLoggedPernr : Boolean(sTargetEmail);
 
@@ -434,14 +428,14 @@ sap.ui.define([
                 });
 
                 var oSelectedEmp = oForm && oForm.getProperty("/hrSelectedEmployee");
-                var sHrPernr = trimStr(oSelectedEmp && oSelectedEmp.pernr);
+                var sHrPernr = String((oSelectedEmp && oSelectedEmp.pernr) || "").trim();
 
                 var oHrFilter = sHrPernr
                     ? new Filter({
                         path: "pernr",
                         test: function (vPernr) {
 
-                            return trimStr(vPernr) === sHrPernr;
+                            return String(vPernr || "").trim() === sHrPernr;
 
                         }
                     })
@@ -454,7 +448,7 @@ sap.ui.define([
 
             _readEntityByEmail: function (oOData, sEntitySet, sEmail) {
 
-                var sNorm = trimStr(sEmail).toLowerCase();
+                var sNorm = String(sEmail || "").trim().toLowerCase();
 
                 if (!sNorm) {
                     return Promise.resolve({ rows: [], error: "" });
@@ -481,7 +475,7 @@ sap.ui.define([
 
                             resolve({
                                 rows: [],
-                                error: trimStr(oError && oError.message) || "Failed to load data."
+                                error: (oError && oError.message) || "Failed to load data."
                             });
 
                         }
@@ -503,9 +497,9 @@ sap.ui.define([
 
                 var bIsHr = Boolean(oOptions && oOptions.isHr);
                 var oHrEmp = oForm.getProperty("/hrSelectedEmployee") || createEmptyHREmployee();
-                var sEmail = trimStr(
+                var sEmail = String(
                     bIsHr ? ((oOptions && oOptions.usr_id) || oHrEmp.email) : this._getLaunchpadEmail()
-                );
+                ).trim();
 
                 oForm.setProperty("/dependants", []);
 
@@ -529,21 +523,21 @@ sap.ui.define([
                     return;
                 }
 
-                var sPernr = trimStr(oEmp.PERNR);
-                var sResolvedEmail = trimStr(oEmp.USRID_LONG) || sEmail;
+                var sPernr = String(oEmp.PERNR || "").trim();
+                var sResolvedEmail = String(oEmp.USRID_LONG || "").trim() || sEmail;
 
                 if (bIsHr) {
                     oForm.setProperty("/hrSelectedEmployee", Object.assign({}, oHrEmp, {
                         pernr: oHrEmp.pernr || sPernr,
-                        ename: oHrEmp.ename || trimStr(oEmp.ENAME),
-                        designation: oHrEmp.designation || trimStr(oEmp.DESIGNATION),
+                        ename: oHrEmp.ename || oEmp.ENAME,
+                        designation: oHrEmp.designation || oEmp.DESIGNATION,
                         email: (oHrEmp.email || sResolvedEmail).toLowerCase()
                     }));
                 } else {
                     this._sLoggedInPernr = sPernr;
                     oForm.setProperty("/empCode", sPernr);
-                    oForm.setProperty("/empName", trimStr(oEmp.ENAME));
-                    oForm.setProperty("/designation", trimStr(oEmp.DESIGNATION));
+                    oForm.setProperty("/empName", oEmp.ENAME);
+                    oForm.setProperty("/designation", oEmp.DESIGNATION);
                     oForm.setProperty("/outstationRecord/pernr", sPernr);
                     oForm.setProperty("/outstationRecord/usr_id", sResolvedEmail);
                     this._applyTableFilters();
@@ -555,10 +549,10 @@ sap.ui.define([
                 var aDeps = aRows.map(function (oRow) {
 
                     return {
-                        pernr: trimStr(oRow.PERNR) || sPernr,
-                        usr_id: trimStr(oRow.USRID_LONG) || sResolvedEmail,
-                        dependantName: trimStr(oRow.DEPNAME),
-                        relationshipType: trimStr(oRow.RELATIONTYPE || "SELF").toUpperCase(),
+                        pernr: String(oRow.PERNR || "").trim() || sPernr,
+                        usr_id: String(oRow.USRID_LONG || "").trim() || sResolvedEmail,
+                        dependantName: String(oRow.DEPNAME || "").trim(),
+                        relationshipType: String(oRow.RELATIONTYPE || "SELF").trim().toUpperCase(),
                         dob: oRow.DOB || ""
                     };
 
@@ -605,7 +599,7 @@ sap.ui.define([
                     this._bIsEditMode ? oData : {}
                 );
 
-                oRecord.relation = trimStr(oRecord.relation || "SELF").toUpperCase();
+                oRecord.relation = String(oRecord.relation || "SELF").trim().toUpperCase();
 
                 oForm.setProperty("/dialogMode", this._bIsHrDialog ? "hr" : "employee");
                 oForm.setProperty("/dependants", this._bIsHrDialog ? [] : this._aOwnDependants);
@@ -666,7 +660,7 @@ sap.ui.define([
                 oForm.setProperty("/outstationRecord/dependantName", oDep.dependantName || "");
                 oForm.setProperty(
                     "/outstationRecord/relation",
-                    trimStr(oDep.relationshipType || oDep.relation || "SELF").toUpperCase()
+                    String(oDep.relationshipType || oDep.relation || "SELF").trim().toUpperCase()
                 );
 
                 if (oDep.pernr) {
@@ -713,11 +707,11 @@ sap.ui.define([
 
                 if (
                     (this._bIsHrDialog && !oPayload.usr_id && !oPayload.pernr) ||
-                    !oPayload.dependantName ||
-                    !oPayload.place ||
+                    !String(oPayload.dependantName || "").trim() ||
+                    !String(oPayload.place || "").trim() ||
                     !oPayload.formdate ||
                     !oPayload.todate ||
-                    !oPayload.purposeToVisit
+                    !String(oPayload.purposeToVisit || "").trim()
                 ) {
                     return "Please fill all required fields.";
                 }
@@ -748,10 +742,10 @@ sap.ui.define([
                     }
 
                     var bSameEmp = (oPayload.pernr && oRec.pernr)
-                        ? trimStr(oRec.pernr) === oPayload.pernr
-                        : trimStr(oRec.usr_id).toLowerCase() === oPayload.usr_id.toLowerCase();
+                        ? String(oRec.pernr || "").trim() === oPayload.pernr
+                        : String(oRec.usr_id || "").trim().toLowerCase() === oPayload.usr_id.toLowerCase();
 
-                    var bSameDep = trimStr(oRec.dependantName).toLowerCase() === oPayload.dependantName.toLowerCase();
+                    var bSameDep = String(oRec.dependantName || "").trim().toLowerCase() === String(oPayload.dependantName || "").trim().toLowerCase();
                     var sStart = String(oRec.formdate || "").slice(0, 10);
                     var sEnd = String(oRec.todate || "").slice(0, 10);
 
@@ -778,16 +772,16 @@ sap.ui.define([
                 var bHr = this._bIsHrDialog;
 
                 var oPayload = {
-                    pernr: trimStr(bHr ? (oRec.pernr || oHr.pernr) : (oRec.pernr || this._sLoggedInPernr)),
-                    usr_id: trimStr(bHr ? (oRec.usr_id || oHr.email) : (oRec.usr_id || DEFAULT_EMAIL)),
-                    empName: trimStr(bHr ? (oRec.empName || oHr.ename) : (oRec.empName || oForm.getProperty("/empName"))),
-                    designation: trimStr(bHr ? (oRec.designation || oHr.designation) : (oRec.designation || oForm.getProperty("/designation"))),
-                    dependantName: trimStr(oRec.dependantName),
-                    relation: trimStr(oRec.relation || "SELF").toUpperCase(),
-                    formdate: trimStr(oRec.formdate),
-                    todate: trimStr(oRec.todate),
-                    place: trimStr(oRec.place),
-                    purposeToVisit: trimStr(oRec.purposeToVisit)
+                    pernr: String(bHr ? (oRec.pernr || oHr.pernr) : (oRec.pernr || this._sLoggedInPernr) || "").trim(),
+                    usr_id: String(bHr ? (oRec.usr_id || oHr.email) : (oRec.usr_id || DEFAULT_EMAIL) || "").trim(),
+                    empName: bHr ? (oRec.empName || oHr.ename) : (oRec.empName || oForm.getProperty("/empName")),
+                    designation: bHr ? (oRec.designation || oHr.designation) : (oRec.designation || oForm.getProperty("/designation")),
+                    dependantName: String(oRec.dependantName || "").trim(),
+                    relation: String(oRec.relation || "SELF").trim().toUpperCase(),
+                    formdate: oRec.formdate,
+                    todate: oRec.todate,
+                    place: oRec.place,
+                    purposeToVisit: oRec.purposeToVisit
                 };
 
                 var sError = this._validateRecord(oPayload, this._bIsEditMode, this._sEditPath);
